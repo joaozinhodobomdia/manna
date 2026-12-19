@@ -179,11 +179,11 @@ textarea { resize: vertical; }
 .trail-chip b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .trail-chip small { font-size: 12px; color: rgba(245,241,230,.65); }
 .trail-chip .logo { border-radius: 50%; }
-.hoje { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 12px 12px 16px; border-radius: 18px; background: rgba(245,241,230,.08); }
+.hoje { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 12px 12px 16px; border-radius: 18px; background: rgba(245,241,230,.08); }
 .hoje > div { display: flex; flex-direction: column; min-width: 0; }
 .hoje small { color: rgba(245,241,230,.7); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hoje b { font-size: 17px; line-height: 1.25; overflow-wrap: anywhere; }
-.hoje .btn { flex: none; }
+.hoje .btn { flex: 1 1 100%; }
 .xp-row { display: flex; align-items: center; gap: 10px; }
 .xp-row small { font-size: 12px; color: rgba(245,241,230,.7); white-space: nowrap; }
 .screen.jornada { padding-top: 8px; gap: 14px; }
@@ -426,8 +426,9 @@ canvas.rain { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-ev
 .reader-h { display: flex; align-items: center; justify-content: space-between; }
 .reader-h .link { text-decoration: none; font-size: 19px; }
 .fsz { align-items: center; }
-.selbar { position: sticky; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 5; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: var(--pill); background: var(--noite); color: var(--pergaminho); }
-.selbar .link { color: var(--ceu); }
+.selbar { position: relative; z-index: 5; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 14px; margin-top: 12px; border-radius: 18px; background: var(--noite); color: var(--pergaminho); }
+.selbar .btn.sec { color: var(--pergaminho); border-color: rgba(245,241,230,.75); background: transparent; }
+.selbar .tnum { color: var(--pergaminho); font-weight: 700; }
 .lido-ok { display: flex; align-items: center; gap: 8px; color: var(--ok); font-weight: 700; }
 .hinos { list-style: none; padding: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
 .hinos li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }

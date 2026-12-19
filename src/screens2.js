@@ -52,20 +52,8 @@ function objPronto() { return (S.objSel || []).length > 0 || S.objetivo.trim().l
 function vObjetivo(s) {
   let h = '<main class="screen">' + quizHead(s) + '<h1 class="qt">O que você quer viver com a Bíblia este ano?</h1><p class="lede">Marque quantos quiser.</p>' + vFaixas() +
     '<label class="field">Quer contar com suas palavras?<textarea id="obj" rows="3" maxlength="400" placeholder="Ex.: Quero entender os profetas e a vida de Daniel">' + esc(S.objetivo) + '</textarea></label>';
-  return h + '<div class="sticky-cta"><button class="btn" data-a="objNext"' + (objPronto() ? '' : ' disabled') + '>Ver sugestões</button></div></main>';
+  return h + '<div class="sticky-cta"><button class="btn" data-a="objNext"' + (objPronto() ? '' : ' disabled') + '>Continuar</button></div></main>';
 }
-function vQuizSug(s) {
-  const sg = sugestoes();
-  if (!S.quiz.trilhas.length && !ui.sugInit) {
-    S.quiz.trilhas = sg.ids.filter(id => !eRecursoPlus(id) || plusAtivo()).slice(0, 2);
-    if (!S.quiz.trilhas.length) S.quiz.trilhas = ['joao'];
-    ui.sugInit = true; save();
-  }
-  let h = '<main class="screen">' + quizHead(s) + '<h1 class="qt">Trilhas para o seu objetivo</h1><p class="lede">Escolha quantas quiser. Dá para mudar quando precisar.</p>';
-  h += vSugestoes(true);
-  return h + '<div class="sticky-cta"><button class="btn" data-a="next"' + (S.quiz.trilhas.length ? '' : ' disabled') + '>Continuar com ' + plural(S.quiz.trilhas.length, 'meta', 'metas') + '</button></div></main>';
-}
-
 /* ---------- Meu plano ---------- */
 function vPlano() {
   let h = ovHead('Meu plano') + '<main class="screen"><h1 class="h1">Seu ano na Palavra</h1>';
@@ -163,10 +151,10 @@ function vBiblia() {
   h += '<div class="reader-h"><button class="iconbtn" data-a="bibChap" data-d="-1" aria-label="Capítulo anterior"' + (B.c > 1 ? '' : ' disabled') + '>' + icon('voltar') + '</button><button class="link" data-a="bibBook" data-b="' + B.b + '"><b>' + n + ' ' + B.c + '</b></button><button class="iconbtn flip" data-a="bibChap" data-d="1" aria-label="Próximo capítulo"' + (B.c < k ? '' : ' disabled') + '>' + icon('voltar') + '</button></div>' +
     '<div class="row fsz"><button class="pill" data-a="fonte" data-d="-1" aria-label="Diminuir letra">A−</button><button class="pill" data-a="fonte" data-d="1" aria-label="Aumentar letra">A+</button><button class="pill" data-a="foco">Leitura focada</button><button class="pill" data-a="ouvirCap">Ouvir</button></div>' +
     '<p class="fine">' + esc(SAFARI_VOZ) + '</p>';
-  h += '<article class="bible" style="--fs:' + S.fonte + 'px">' + bibleText(vs, { tap: true, sel }) + '</article>';
+  h += '<article class="bible' + (sel.length ? ' com-sel' : '') + '" style="--fs:' + S.fonte + 'px">' + bibleText(vs, { tap: true, sel }) + '</article>';
   if (sel.length) {
     const txt = selText();
-    h += '<div class="selbar"><span class="tnum">' + plural(sel.length, 'versículo', 'versículos') + '</span><button class="btn mini" data-a="copy" data-t="' + esc(txt) + '">Copiar</button><button class="btn mini sec" data-a="marcar">Marcar</button><button class="btn mini sec" data-a="explicar">Explicar</button><button class="btn mini sec" data-a="anotar">Anotar ' + (plusAtivo() ? '' : icon('cadeado', 'ic xs')) + '</button><button class="btn mini sec" data-a="exportar">Exportar ' + (plusAtivo() ? '' : icon('cadeado', 'ic xs')) + '</button><button class="btn mini sec" data-a="comparar">Versões ' + (plusAtivo() ? '' : icon('cadeado', 'ic xs')) + '</button>' + (S.group ? '<button class="btn mini sec" data-a="shareVerses">Postar no grupo</button>' : '') + '<button class="link" data-a="clearSel">Limpar</button></div>';
+    h += '<div class="selbar"><span class="tnum">' + plural(sel.length, 'versículo', 'versículos') + '</span><button class="btn mini" data-a="copy" data-t="' + esc(txt) + '">Copiar</button><button class="btn mini sec" data-a="marcar">Marcar</button><button class="btn mini sec" data-a="explicar">Explicar</button><button class="btn mini sec" data-a="anotar">Anotar ' + (plusAtivo() ? '' : icon('cadeado', 'ic xs')) + '</button><button class="btn mini sec" data-a="exportar">Exportar ' + (plusAtivo() ? '' : icon('cadeado', 'ic xs')) + '</button><button class="btn mini sec" data-a="comparar">Versões ' + (plusAtivo() ? '' : icon('cadeado', 'ic xs')) + '</button>' + (S.group ? '<button class="btn mini sec" data-a="shareVerses">Postar no grupo</button>' : '') + '<button class="btn mini sec" data-a="clearSel">Limpar</button></div>';
   }
   h += S.lidos[key] ? '<p class="lido-ok">' + icon('check', 'ic sm') + ' Você leu este capítulo em ' + fmt(S.lidos[key], { day: 'numeric', month: 'short' }) + '.</p>' + (B.c < k ? '<button class="btn sec" data-a="bibChap" data-d="1">Próximo: ' + n + ' ' + (B.c + 1) + '</button>' : '')
     : '<button class="btn" data-a="bibRead">Marcar como lido · +5 XP</button>';

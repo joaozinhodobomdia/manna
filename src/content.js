@@ -69,42 +69,25 @@ async function genDuvida(q) {
   return { id: 'p' + uid(), q, cat: 'Sua pergunta', biblia: r.biblia || '', refs: r.refs || '', trad: r.trad || {}, comum: r.comum || '', ia: true };
 }
 
-/* Grupo (simulado neste aparelho) */
-const MEMBROS = [
-  { nome: 'Débora', base: 6, rate: 3.1, freq: 6 }, { nome: 'Pr. Samuel', base: 9, rate: 3.4, freq: 6 },
-  { nome: 'Lucas', base: 2, rate: 1.6, freq: 4 }, { nome: 'Raquel', base: 4, rate: 2.6, freq: 5 }, { nome: 'Tiago', base: 1, rate: 0.9, freq: 3 },
-];
-/* Membro de exemplo leu num dia? (determinístico, conforme a frequência dele por semana) */
-const leuNoDia = (m, k) => hash(k + m.nome) % 7 < m.freq;
-function ofensivaDe(m) { let n = 0, k = todayK(); if (!leuNoDia(m, k)) k = addDays(k, -1); while (n < 60 && leuNoDia(m, k)) { n++; k = addDays(k, -1); } return n; }
+/* Grupo neste aparelho: só o criador até alguém entrar com o código. */
 function membrosHoje() {
-  const t = todayK(), out = MEMBROS.filter(m => leuNoDia(m, t)).map(m => ({ nome: m.nome }));
-  if (studiedToday() || (S.group && S.group.feed.some(p => p.me && p.d === t))) out.unshift({ nome: S.nome || 'Você', me: true });
+  const t = todayK(), out = [];
+  if (studiedToday() || (S.group && S.group.feed.some(p => p.me && p.d === t))) out.push({ nome: S.nome || 'Você', me: true });
   return out;
 }
 function membrosLista() {
-  const t = todayK();
-  const eu = { nome: S.nome || 'Você', me: true, hoje: studiedToday(), ofensiva: S.streak.count };
-  return [eu].concat(MEMBROS.map(m => ({ nome: m.nome, ex: true, hoje: leuNoDia(m, t), ofensiva: ofensivaDe(m) })));
+  return [{ nome: S.nome || 'Você', me: true, hoje: studiedToday(), ofensiva: S.streak.count }];
 }
 function makeGroup(nome, des) {
   const t = todayK();
   S.group = {
     nome, code: Math.random().toString(36).slice(2, 8).toUpperCase(), desafio: des, start: t, chapAtStart: S.chapters,
-    feed: [
-      { id: uid(), who: 'Pr. Samuel', sala: 'discussao', d: addDays(t, -1), text: 'Começamos o desafio. Leiam com calma e postem o que Deus falar com vocês.', ref: '', r: { amem: 4, gloria: 2, orando: 1 }, mine: {}, comments: [] },
-      { id: uid(), who: 'Débora', sala: 'discussao', d: t, text: 'Li dois capítulos no ônibus hoje. Marcos 1 me lembrou que Jesus começou o ministério orando cedo.', ref: 'Marcos 1:35', caps: 2, r: { amem: 3, gloria: 1, orando: 0 }, mine: {}, comments: [{ who: 'Raquel', text: 'Que lindo! Amanhã leio no ônibus também.' }] },
-      { id: uid(), who: 'Raquel', sala: 'oracao', d: t, text: 'Orem pela minha mãe. Ela está no hospital.', ref: '', r: { amem: 2, gloria: 0, orando: 5 }, mine: {}, comments: [] },
-      { id: uid(), who: 'Lucas', sala: 'gratidao', d: t, text: 'Grato pelo emprego novo. Deus sustentou a espera.', ref: '', r: { amem: 3, gloria: 2, orando: 0 }, mine: {}, comments: [] },
-    ],
+    feed: [],
   };
 }
 function ranking() {
-  const g = S.group, days = Math.max(0, diff(g.start, todayK())) + 1;
-  const janela = Math.max(days, 7), diasDe = m => Array.from({ length: janela }, (_, i) => addDays(todayK(), -i)).filter(k => leuNoDia(m, k)).length;
-  const rows = MEMBROS.map(m => ({ nome: m.nome, caps: Math.floor(m.base + m.rate * (days - 1)), ex: true, dias: diasDe(m) }));
-  rows.push({ nome: S.nome || 'Você', caps: Math.max(0, S.chapters - g.chapAtStart), me: true, dias: S.days.filter(k => k >= g.start).length });
-  return rows.sort((a, b) => b.caps - a.caps || (a.me ? -1 : b.me ? 1 : a.nome.localeCompare(b.nome, 'pt')));
+  const g = S.group;
+  return [{ nome: S.nome || 'Você', caps: Math.max(0, S.chapters - g.chapAtStart), me: true, dias: S.days.filter(k => k >= g.start).length }];
 }
 function postFeed(text, ref, extra) {
   if (!S.group) return;
@@ -137,7 +120,7 @@ function perfilIgreja() {
 function termosBuscaIgreja(perfil) {
   const p = perfil || {};
   const txt = norm(p.objetivo || '');
-  const partes = [p.denom && p.denom !== 'Outra' ? 'igreja ' + p.denom : 'igreja evangélica'];
+  const partes = [p.denom && p.denom !== 'Outra' ? 'igreja ' + p.denom : 'igreja'];
   if (/jovem|juventude/.test(txt)) partes.push('culto jovem');
   if (/familia|filho|crianca|infantil/.test(txt)) partes.push('ministério infantil');
   if (p.celula === 'Célula' || p.celula === 'Os dois') partes.push('célula');
@@ -148,7 +131,7 @@ function porqueBusca(perfil) {
   const p = perfil || {};
   if (p.denom && p.denom !== 'Outra') return 'A busca usa a denominação que você já informou no cadastro, para achar um culto perto.';
   if (p.celula === 'Célula' || p.celula === 'Os dois') return 'Você já disse que participa de célula, então a busca inclui esse termo.';
-  if (p.momento === 'Ainda estou conhecendo') return 'Você está conhecendo Jesus, então a busca fica em uma igreja evangélica perto de você.';
+  if (p.momento === 'Ainda estou conhecendo') return 'Você está conhecendo Jesus, então a busca fica em uma igreja perto de você.';
   return 'A busca usa só o que o seu cadastro já tem, sem um questionário novo.';
 }
 function pontuarIgreja(ig, perfil) {
@@ -171,7 +154,7 @@ function igrejasCompativeis(perfil, base) {
 }
 function urlMapaIgreja(provedor, termos, lugar, geo) {
   const limpo = s => String(s || '').replace(/[\u0000-\u001f<>"']/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
-  let q = limpo(termos) || 'igreja evangélica';
+  let q = limpo(termos) || 'igreja';
   const cidade = limpo(lugar);
   if (cidade) q = (q + ' ' + cidade).trim();
   else if (geo && Number.isFinite(Number(geo.lat)) && Number.isFinite(Number(geo.lng))) q = (q + ' perto de ' + Number(geo.lat).toFixed(3) + ',' + Number(geo.lng).toFixed(3)).trim();

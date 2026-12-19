@@ -218,11 +218,12 @@ const DENOMINACOES = [
   ['Quadrangular', 'pentecostal'],
   ['Igreja Universal', 'pentecostal'],
   ['Metodista', null],
+  ['Católica', 'catolica'],
   ['Comunidade ou igreja independente', null],
   ['Outra', null],
 ];
 
-const TRADICOES = { pentecostal: 'Pentecostal', batista: 'Batista', reformada: 'Reformada', adventista: 'Adventista' };
+const TRADICOES = { pentecostal: 'Pentecostal', batista: 'Batista', reformada: 'Reformada', adventista: 'Adventista', catolica: 'Católica' };
 
 /* Biblioteca de dúvidas: formato fixo. Texto em linguagem própria; versículos só por referência. */
 const D = (id, q, cat, biblia, refs, pentecostal, batista, reformada, comum) =>

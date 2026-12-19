@@ -24,7 +24,7 @@ function fresh() {
     chapters: 0, chapLog: [], lessons: 0, perfect: 0, bestCombo: 0,
     quests: null, league: { week: null, div: 0 },
     cultos: [], ebds: [], duvidasLidas: [], perguntas: [],
-    group: null, ach: {}, offset: 0, sound: true, goal: 30,
+    group: null, ach: {}, offset: 0, sound: true, goal: 20,
     objetivo: '', objSel: [], custom: {}, lidos: {}, hinario: null, hinos: [], gen: {}, fonte: 18,
   };
 }
@@ -65,7 +65,7 @@ function load() {
     o.xp = num(o.xp, 0, 0, 10000000);
     o.protetores = num(o.protetores, 0, 0, 2);
     o.fonte = num(o.fonte, 18, 14, 26);
-    o.goal = [20, 30, 50].includes(Number(o.goal)) ? Number(o.goal) : 30;
+    o.goal = [20, 30, 50].includes(Number(o.goal)) ? Number(o.goal) : 20;
     o.offset = num(o.offset, 0, -3650, 3650);
     o.streak.count = num(o.streak.count, 0, 0, 100000);
     o.streak.best = num(o.streak.best, 0, 0, 100000);
@@ -328,10 +328,10 @@ const QUEST_POOL = [
 ];
 function ensureQuests() {
   const t = todayK();
-  if (S.quests && S.quests.d === t && S.quests.list.every(q => questDef(q.id))) return;
+  if (S.quests && S.quests.d === t && S.quests.list.every(q => questDef(q.id) && Number.isFinite(q.n) && q.n > 0)) return;
   const h = hash(t), pool = QUEST_POOL.slice(), list = [pool.splice(0, 1)[0]];
-  for (let i = 0; i < 2; i++) list.push(pool.splice((h >> (i * 5)) % pool.length, 1)[0]);
-  S.quests = { d: t, list: list.map((q, i) => ({ id: q.id, n: q.ns[(h >> (i * 3 + 2)) % q.ns.length], p: 0, claimed: false })) };
+  for (let i = 0; i < 2; i++) list.push(pool.splice((h >>> (i * 5)) % pool.length, 1)[0]);
+  S.quests = { d: t, list: list.map((q, i) => ({ id: q.id, n: q.ns[(h >>> (i * 3 + 2)) % q.ns.length], p: 0, claimed: false })) };
 }
 const questDef = id => QUEST_POOL.find(q => q.id === id);
 function bump(metric, amount) {

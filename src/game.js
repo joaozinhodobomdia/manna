@@ -18,7 +18,8 @@ function vTarefas() {
   ensureQuests();
   let h = '<section class="tarefas"><div class="sec-h"><h2>Desafios de hoje</h2>' + (boostOn() ? '<span class="boost">XP em dobro por ' + Math.ceil((S.boostUntil - Date.now()) / 60000) + ' min</span>' : '') + '</div><ul>';
   S.quests.list.forEach((q, i) => {
-    const def = questDef(q.id), ok = q.p >= q.n;
+    const def = questDef(q.id); if (!def || !Number.isFinite(q.n)) return;
+    const ok = q.p >= q.n;
     h += '<li class="' + (ok ? 'ok' : '') + '"><span class="tk">' + (ok ? icon('check', 'ic xs') : '') + '</span><span class="tt">' + def.t(q.n) + '</span>' +
       (q.claimed ? '<span class="muted">+10 grãos</span>' : ok ? '<button class="btn mini" data-a="claim" data-i="' + i + '">Pegar 10 grãos</button>' : '<span class="muted tnum">' + Math.min(q.p, q.n) + '/' + q.n + '</span>') + '</li>';
   });
@@ -47,8 +48,8 @@ function vJornada() {
   if (d < n) {
     const l = t.licoes[d];
     h += studiedToday()
-      ? '<div class="hoje done"><div><small>Porção de hoje colhida</small><b>Próxima: ' + esc(l.plano ? 'Dia ' + (d + 1) : l.titulo) + '</b></div><button class="btn mini sec-dark" data-a="startLesson" data-i="' + d + '">Ler mais uma</button></div>'
-      : '<div class="hoje"><div><small>Sua porção de hoje · ' + esc(l.ref) + '</small><b>' + esc(l.plano ? 'Dia ' + (d + 1) : l.titulo) + '</b></div><button class="btn mini" data-a="startLesson" data-i="' + d + '">Colher</button></div>';
+      ? '<div class="hoje done"><div><small>Porção de hoje lida</small><b>Próxima: ' + esc(l.plano ? 'Dia ' + (d + 1) : l.titulo) + '</b></div><button class="btn mini sec-dark" data-a="startLesson" data-i="' + d + '">Ler mais uma</button></div>'
+      : '<div class="hoje"><div><small>Sua porção de hoje · ' + esc(l.ref) + '</small><b>' + esc(l.plano ? 'Dia ' + (d + 1) : l.titulo) + '</b></div><button class="btn mini" data-a="startLesson" data-i="' + d + '">Ler a porção de hoje</button></div>';
   } else h += '<div class="hoje done"><div><small>Glória a Deus!</small><b>Você terminou ' + esc(t.nome) + '</b></div><button class="btn mini" data-a="open" data-ov="plano">Próxima etapa</button></div>';
   h += '<div class="xp-row"><span class="line on-dark"><i style="width:' + Math.min(100, xpd / S.goal * 100) + '%"></i></span><small class="tnum">' + Math.min(xpd, S.goal) + '/' + S.goal + ' XP hoje</small></div></header>';
   h += '<main class="screen jornada">';
@@ -346,24 +347,25 @@ function vLessonScreen() {
     h += '<div class="center-col pad-y">' + ART.mani('mani m-lg', 'pensativo', 'Estou preparando a sua meditação.') + '<p class="muted">Leva alguns segundos.</p></div>';
     return h + '</main><footer class="lfoot"><button class="btn sec" data-a="semEsperar">Seguir sem esperar</button></footer></div>';
   }
-  const check = (k, label) => '<label class="check big"><input type="checkbox" data-passo="' + k + '"' + (L.checks && L.checks[k] ? ' checked' : '') + '> ' + label + '</label>';
   if (s.k === 'cita') {
     const v = dev.verso || (L.vs[0] ? { ref: vref(L.vs[0]), t: L.vs[0].t } : null);
     h += '<article class="devo"><p class="muted">Citação do dia</p><h1 class="sc-t">' + esc(dev.tema) + '</h1>' +
       (v ? '<blockquote class="vchave"><p>' + esc(v.t) + '</p><cite>' + esc(v.ref) + ' · Bíblia Livre</cite></blockquote>' : '<p class="note">Abra ' + esc(l.ref) + ' e leia o versículo que mais tocar você.</p>') + '</article>';
-    return h + '</main><footer class="lfoot">' + check('cita', 'Li esta citação') + '<button class="btn" data-a="next"' + (L.checks && L.checks.cita ? '' : ' disabled') + '>Ir para a passagem' + icon('voltar', 'ic flip') + '</button></footer></div>';
+    return h + '</main><footer class="lfoot"><button class="btn" data-a="next">Ir para a passagem' + icon('voltar', 'ic flip') + '</button></footer></div>';
   }
   if (s.k === 'leia') {
     const ver = S.quiz.versao && !/Outra|BLIVRE/.test(S.quiz.versao) ? S.quiz.versao : '';
     h += '<article class="intro"><h1 class="sc-t">' + esc(l.plano ? l.ref : l.titulo) + '</h1><p class="sc-ctx">Leia com calma, como quem senta à mesa com Deus.</p>' + (t.nota ? '<p class="note">' + esc(t.nota) + '</p>' : '') + '</article>';
     h += L.vs.length ? '<article class="bible" style="--fs:' + S.fonte + 'px">' + bibleText(L.vs) + '<p class="fine">Bíblia Livre.' + (ver ? ' Se preferir, acompanhe na ' + ver + '.' : '') + '</p></article>' : '<p class="note">Abra a sua Bíblia em ' + esc(l.ref) + ' e leia com calma.</p>';
-    return h + '</main><footer class="lfoot"><label class="check big" for="l-lido"><input type="checkbox" id="l-lido"' + (L.lido ? ' checked' : '') + '> Li ' + esc(l.ref) + '</label><button class="btn" data-a="next"' + (L.lido ? '' : ' disabled') + '>Ir para o devocional' + icon('voltar', 'ic flip') + '</button></footer></div>';
+    return h + '</main><footer class="lfoot"><button class="btn" data-a="next">Ir para o devocional' + icon('voltar', 'ic flip') + '</button></footer></div>';
   }
   if (s.k === 'devo') {
     h += '<article class="devo"><h1 class="sc-t">' + esc(dev.tema) + '</h1>' + dev.meditacao.map(p => '<p class="med">' + esc(p) + '</p>').join('') +
       (dev.hoje ? '<div class="hoje-card"><p>' + esc(dev.hoje) + '</p></div>' : '') + '</article>';
-    const iaBtn = S.iaPermitida && !dev.ia ? '<button class="btn sec" data-a="aprofundar">' + (L.devCarregando ? 'Preparando…' : 'Aprofundar com a IA') + '</button>' : '';
-    return h + '</main><footer class="lfoot">' + iaBtn + check('devo', 'Li o devocional') + '<button class="btn" data-a="next"' + (L.checks && L.checks.devo ? '' : ' disabled') + '>Ir para a oração' + icon('voltar', 'ic flip') + '</button></footer></div>';
+    const iaBtn = SAMPLE && S.iaPermitida && !dev.ia
+      ? '<button class="btn sec" data-a="aprofundar">' + (L.devCarregando ? 'Preparando…' : 'Aprofundar com a IA') + '</button>'
+      : (!SAMPLE && !dev.ia ? '<p class="fine">A IA não está disponível neste aparelho. O devocional pronto continua aqui.</p>' : '');
+    return h + '</main><footer class="lfoot">' + iaBtn + '<button class="btn" data-a="next">Ir para a oração' + icon('voltar', 'ic flip') + '</button></footer></div>';
   }
   h += ART.mani('mani m-sm row', 'orando', 'Vamos orar com calma.') + '<article class="devo"><h1 class="sc-t">Vamos orar</h1><p class="muted">Leia devagar, ou use como ponto de partida para a sua própria oração.</p><blockquote class="oracao">' + esc(dev.oracao) + '</blockquote></article>';
   return h + '</main><footer class="lfoot"><div class="row"><button class="btn sec" data-a="ouvir" data-t="oracao">Ouvir</button><button class="btn sec" data-a="audioPlus">Áudio caprichado ' + icon('cadeado', 'ic sm') + '</button></div><button class="btn" data-a="amem">Amém' + icon('voltar', 'ic flip') + '</button></footer></div>';
@@ -375,7 +377,7 @@ function vFim(L) {
   const tFim = trilha(L.id);
   const figuraFim = (!L.review && tFim && isDone(L.id)) ? ART.mani('mani m-lg', 'oliveira', falaTrilha(tFim.nome))
     : (!L.review && todayXP() >= S.goal) ? ART.mani('mani m-lg', 'grata', 'Glória a Deus! Meta de hoje cumprida.')
-    : ART.mani('mani m-lg', 'feliz', L.review ? 'Que bom voltar a este texto!' : 'Glória a Deus! Porção colhida.');
+    : ART.mani('mani m-lg', 'feliz', L.review ? 'Que bom voltar a este texto!' : 'Glória a Deus! Porção lida.');
   return '<div class="lesson"><main class="lz fim">' + figuraFim +
     '<article class="diario"><p class="muted">' + fmt(todayK(), { weekday: 'long', day: 'numeric', month: 'long' }) + '</p><h1>' + esc(r.tema || l.ref) + '</h1><p class="muted">' + esc(l.ref) + '</p><ul>' +
     linha('XP ganho', '+<span data-count="' + r.xp + '">0</span>') + linha('Reflexões escritas', r.reflexoes) + linha('Tempo com Deus', r.tempo) + (r.grains ? linha('Grãos de maná', '+' + r.grains) : '') +
@@ -404,7 +406,7 @@ function finishLesson() {
   document.querySelectorAll('[id^="rf-"]').forEach(el => { respostas(L)[Number(el.id.slice(3))] = el.value; });
   const reflexoes = respostas(L).filter(x => x && x.trim()).length;
   const secs = Math.round((Date.now() - L.t0) / 1000), tempo = Math.floor(secs / 60) + ':' + pad(secs % 60);
-  let base = L.review ? 5 : 15;
+  let base = L.review ? 5 : 20;
   if (!L.review && reflexoes) base += 5;
   const boost = boostOn(), xp = addXP(base);
   let grains = 0, up = false;
@@ -416,7 +418,8 @@ function finishLesson() {
     if (reflexoes) { S.perfect++; bump('reflexao', reflexoes); }
     bump('licoes', 1); grains = reflexoes ? 8 : 5; S.grains += grains;
     up = study(l.caps);
-    if (S.group) postFeed('Colhi a porção de hoje: ' + (L.dev ? L.dev.tema : l.titulo) + '.', L.dev && L.dev.verso ? L.dev.verso.ref : l.ref);
+    parseRef(l.ref).forEach(s => { const k = s.b + ':' + s.c; if (!S.lidos[k]) S.lidos[k] = todayK(); });
+    if (S.group) postFeed('Li a porção de hoje: ' + (L.dev ? L.dev.tema : l.titulo) + '.', L.dev && L.dev.verso ? L.dev.verso.ref : l.ref);
     if (isDone(L.id)) setTimeout(() => toast('Meta concluída: ' + t.nome), 1500);
   } else { up = study(0); }
   checkAch(); save();
