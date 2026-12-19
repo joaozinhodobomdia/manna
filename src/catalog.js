@@ -156,14 +156,14 @@ const tipoDe = t => t.tipo === 'Livro' && (t.id.startsWith('livro:') || TRILHAS.
 
 /* Sugestões a partir do objetivo, sem IA */
 const OBJ_OPCOES = [
-  { id: 'biblia', t: 'Ler a Bíblia toda', d: 'De Gênesis a Apocalipse, em um ano', ids: ['plano:biblia1ano'] },
-  { id: 'nt', t: 'Ler o Novo Testamento', d: 'A vida de Jesus e da igreja em 90 dias', ids: ['plano:nt90', 'plano:evangelhos'] },
-  { id: 'at', t: 'Ler o Antigo Testamento', d: 'A história do povo de Deus e os profetas', ids: ['plano:at1ano'] },
+  { id: 'biblia', t: 'Ler a Bíblia toda', d: 'De Gênesis a Apocalipse, um livro de cada vez', ids: ['livro:0', 'joao'] },
+  { id: 'nt', t: 'Ler o Novo Testamento', d: 'A vida de Jesus e da igreja, começando pelos Evangelhos', ids: ['joao', 'livro:39'] },
+  { id: 'at', t: 'Ler o Antigo Testamento', d: 'A história do povo de Deus e os profetas', ids: ['livro:0', 'per:moises'] },
   { id: 'personagem', t: 'Conhecer a vida de um personagem', d: 'Davi, Moisés, Daniel, Ester, Paulo e outros', ids: ['davi', 'per:moises', 'per:daniel', 'per:ester', 'paulo'] },
   { id: 'livro', t: 'Estudar um livro a fundo', d: 'Capítulo por capítulo, com exercícios', ids: ['romanos', 'joao', 'livro:0', 'salmos'] },
   { id: 'epoca', t: 'Entender uma época da história bíblica', d: 'Da criação à igreja primitiva', ids: ['ep:origens', 'ep:exodo', 'ep:reino', 'ep:jesus'] },
   { id: 'tema', t: 'Aprender sobre um tema', d: 'Oração, família, finanças, ansiedade', ids: ['oracao', 'familia', 'ansiedade', 'financas'] },
-  { id: 'habito', t: 'Criar o hábito de ler todo dia', d: 'Leituras curtas para não parar', ids: ['salmos', 'proverbios', 'plano:salmos'] },
+  { id: 'habito', t: 'Criar o hábito de ler todo dia', d: 'Leituras curtas para não parar', ids: ['salmos', 'proverbios', 'joao'] },
   { id: 'escola', t: 'Me preparar para a EBD ou Escola Sabatina', d: 'Contexto e perguntas antes da aula', ids: ['ep:jesus', 'romanos'] },
   { id: 'pregacao', t: 'Aprofundar as pregações do culto', d: 'Transformar cada pregação em estudo', ids: [] },
 ];
@@ -172,10 +172,10 @@ function sugerirLocal(texto, sel) {
   const t = norm(texto || ''), out = [];
   const add = id => { if (!out.includes(id) && trilha(id)) out.push(id); };
   (sel || []).forEach(x => { const o = OBJ_OPCOES.find(y => y.id === x); if (o && o.ids[0]) add(o.ids[0]); });
-  if (/(biblia|palavra).*(toda|inteira|completa)|(toda|inteira).*biblia|1 ano|um ano|365/.test(t)) add('plano:biblia1ano');
-  if (/novo testamento/.test(t)) add('plano:nt90');
-  if (/antigo testamento|velho testamento/.test(t)) add('plano:at1ano');
-  if (/evangelho/.test(t)) { add('plano:evangelhos'); add('joao'); }
+  if (/(biblia|palavra).*(toda|inteira|completa)|(toda|inteira).*biblia|1 ano|um ano|365/.test(t)) add('livro:0');
+  if (/novo testamento/.test(t)) { add('joao'); add('livro:39'); }
+  if (/antigo testamento|velho testamento/.test(t)) add('livro:0');
+  if (/evangelho/.test(t)) { add('joao'); add('livro:39'); }
   LIVROS.forEach(([n], b) => { if (new RegExp('\\b' + norm(n) + '\\b').test(t) && n !== 'Jó') add(CURADOS[n] || 'livro:' + b); });
   [...TRILHAS.filter(x => x.tipo === 'Personagem'), ...PERSONAGENS].forEach(p => { if (t.includes(norm(p.nome.split(',')[0]).split(' ')[0])) add(p.id); });
   const ep = { 'ep:origens': /criacao|patriarca|genesis|diluvio/, 'ep:exodo': /exodo|deserto|egito|mana|sinai/, 'ep:juizes': /juizes|conquista|canaa/, 'ep:reino': /reis|reino|rei davi|salomao|monarquia/, 'ep:profetas': /profeta/, 'ep:exilio': /exilio|babilonia|retorno/, 'ep:jesus': /vida de jesus|jesus/, 'ep:igreja': /igreja primitiva|apostolo|atos|pentecostes/ };
@@ -186,12 +186,16 @@ function sugerirLocal(texto, sel) {
   if (/livro/.test(t)) ['romanos', 'joao', 'livro:0', 'salmos'].forEach(add);
   if (/epoca|historia|periodo|cronolog/.test(t)) ['ep:origens', 'ep:exodo', 'ep:reino', 'ep:jesus'].forEach(add);
   if (/tema|vida crista|assunto/.test(t)) ['oracao', 'familia', 'ansiedade', 'financas'].forEach(add);
-  if (/todo dia|habito|voltar|parei|constancia/.test(t)) ['salmos', 'proverbios', 'plano:evangelhos'].forEach(add);
+  if (/todo dia|habito|voltar|parei|constancia|nunca li/.test(t)) ['salmos', 'proverbios', 'joao'].forEach(add);
   if (/ebd|escola sabatina|escola dominical|aula|professor/.test(t)) ['romanos', 'ep:jesus'].forEach(add);
   (sel || []).forEach(k => { const o = OBJ_OPCOES.find(x => x.id === k); if (o) o.ids.slice(0, 2).forEach(add); });
   (sel || []).forEach(k => { const o = OBJ_OPCOES.find(x => x.id === k); if (o) o.ids.slice(2).forEach(add); });
-  if (out.length < 3) ['plano:biblia1ano', 'joao', 'oracao', 'per:moises'].forEach(add);
-  return out.slice(0, 10);
+  if (out.length < 3) ['joao', 'salmos', 'oracao', 'per:moises'].forEach(add);
+  return out.filter(id => { const tr = trilha(id); return tr && (plusAtivo() || tr.tipo !== 'Plano'); }).slice(0, 10);
+}
+function trilhasDoOnboarding() {
+  const ids = sugerirLocal(objTexto(), S.objSel).filter(id => !eRecursoPlus(id));
+  return (ids.length ? ids : ['joao']).slice(0, 2);
 }
 
 /* Hinários (o Manna não reproduz letras protegidas por direitos autorais) */

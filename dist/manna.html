@@ -179,11 +179,11 @@ textarea { resize: vertical; }
 .trail-chip b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .trail-chip small { font-size: 12px; color: rgba(245,241,230,.65); }
 .trail-chip .logo { border-radius: 50%; }
-.hoje { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 12px 12px 16px; border-radius: 18px; background: rgba(245,241,230,.08); }
+.hoje { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 12px 12px 16px; border-radius: 18px; background: rgba(245,241,230,.08); }
 .hoje > div { display: flex; flex-direction: column; min-width: 0; }
 .hoje small { color: rgba(245,241,230,.7); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hoje b { font-size: 17px; line-height: 1.25; overflow-wrap: anywhere; }
-.hoje .btn { flex: none; }
+.hoje .btn { flex: 1 1 100%; }
 .xp-row { display: flex; align-items: center; gap: 10px; }
 .xp-row small { font-size: 12px; color: rgba(245,241,230,.7); white-space: nowrap; }
 .screen.jornada { padding-top: 8px; gap: 14px; }
@@ -426,8 +426,9 @@ canvas.rain { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-ev
 .reader-h { display: flex; align-items: center; justify-content: space-between; }
 .reader-h .link { text-decoration: none; font-size: 19px; }
 .fsz { align-items: center; }
-.selbar { position: sticky; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 5; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: var(--pill); background: var(--noite); color: var(--pergaminho); }
-.selbar .link { color: var(--ceu); }
+.selbar { position: relative; z-index: 5; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 14px; margin-top: 12px; border-radius: 18px; background: var(--noite); color: var(--pergaminho); }
+.selbar .btn.sec { color: var(--pergaminho); border-color: rgba(245,241,230,.75); background: transparent; }
+.selbar .tnum { color: var(--pergaminho); font-weight: 700; }
 .lido-ok { display: flex; align-items: center; gap: 8px; color: var(--ok); font-weight: 700; }
 .hinos { list-style: none; padding: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
 .hinos li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
@@ -772,11 +773,12 @@ const DENOMINACOES = [
   ['Quadrangular', 'pentecostal'],
   ['Igreja Universal', 'pentecostal'],
   ['Metodista', null],
+  ['Católica', 'catolica'],
   ['Comunidade ou igreja independente', null],
   ['Outra', null],
 ];
 
-const TRADICOES = { pentecostal: 'Pentecostal', batista: 'Batista', reformada: 'Reformada', adventista: 'Adventista' };
+const TRADICOES = { pentecostal: 'Pentecostal', batista: 'Batista', reformada: 'Reformada', adventista: 'Adventista', catolica: 'Católica' };
 
 /* Biblioteca de dúvidas: formato fixo. Texto em linguagem própria; versículos só por referência. */
 const D = (id, q, cat, biblia, refs, pentecostal, batista, reformada, comum) =>
@@ -1128,7 +1130,7 @@ function fresh() {
     chapters: 0, chapLog: [], lessons: 0, perfect: 0, bestCombo: 0,
     quests: null, league: { week: null, div: 0 },
     cultos: [], ebds: [], duvidasLidas: [], perguntas: [],
-    group: null, ach: {}, offset: 0, sound: true, goal: 30,
+    group: null, ach: {}, offset: 0, sound: true, goal: 20,
     objetivo: '', objSel: [], custom: {}, lidos: {}, hinario: null, hinos: [], gen: {}, fonte: 18,
   };
 }
@@ -1169,7 +1171,7 @@ function load() {
     o.xp = num(o.xp, 0, 0, 10000000);
     o.protetores = num(o.protetores, 0, 0, 2);
     o.fonte = num(o.fonte, 18, 14, 26);
-    o.goal = [20, 30, 50].includes(Number(o.goal)) ? Number(o.goal) : 30;
+    o.goal = [20, 30, 50].includes(Number(o.goal)) ? Number(o.goal) : 20;
     o.offset = num(o.offset, 0, -3650, 3650);
     o.streak.count = num(o.streak.count, 0, 0, 100000);
     o.streak.best = num(o.streak.best, 0, 0, 100000);
@@ -1432,10 +1434,10 @@ const QUEST_POOL = [
 ];
 function ensureQuests() {
   const t = todayK();
-  if (S.quests && S.quests.d === t && S.quests.list.every(q => questDef(q.id))) return;
+  if (S.quests && S.quests.d === t && S.quests.list.every(q => questDef(q.id) && Number.isFinite(q.n) && q.n > 0)) return;
   const h = hash(t), pool = QUEST_POOL.slice(), list = [pool.splice(0, 1)[0]];
-  for (let i = 0; i < 2; i++) list.push(pool.splice((h >> (i * 5)) % pool.length, 1)[0]);
-  S.quests = { d: t, list: list.map((q, i) => ({ id: q.id, n: q.ns[(h >> (i * 3 + 2)) % q.ns.length], p: 0, claimed: false })) };
+  for (let i = 0; i < 2; i++) list.push(pool.splice((h >>> (i * 5)) % pool.length, 1)[0]);
+  S.quests = { d: t, list: list.map((q, i) => ({ id: q.id, n: q.ns[(h >>> (i * 3 + 2)) % q.ns.length], p: 0, claimed: false })) };
 }
 const questDef = id => QUEST_POOL.find(q => q.id === id);
 function bump(metric, amount) {
@@ -1751,14 +1753,14 @@ const tipoDe = t => t.tipo === 'Livro' && (t.id.startsWith('livro:') || TRILHAS.
 
 /* Sugestões a partir do objetivo, sem IA */
 const OBJ_OPCOES = [
-  { id: 'biblia', t: 'Ler a Bíblia toda', d: 'De Gênesis a Apocalipse, em um ano', ids: ['plano:biblia1ano'] },
-  { id: 'nt', t: 'Ler o Novo Testamento', d: 'A vida de Jesus e da igreja em 90 dias', ids: ['plano:nt90', 'plano:evangelhos'] },
-  { id: 'at', t: 'Ler o Antigo Testamento', d: 'A história do povo de Deus e os profetas', ids: ['plano:at1ano'] },
+  { id: 'biblia', t: 'Ler a Bíblia toda', d: 'De Gênesis a Apocalipse, um livro de cada vez', ids: ['livro:0', 'joao'] },
+  { id: 'nt', t: 'Ler o Novo Testamento', d: 'A vida de Jesus e da igreja, começando pelos Evangelhos', ids: ['joao', 'livro:39'] },
+  { id: 'at', t: 'Ler o Antigo Testamento', d: 'A história do povo de Deus e os profetas', ids: ['livro:0', 'per:moises'] },
   { id: 'personagem', t: 'Conhecer a vida de um personagem', d: 'Davi, Moisés, Daniel, Ester, Paulo e outros', ids: ['davi', 'per:moises', 'per:daniel', 'per:ester', 'paulo'] },
   { id: 'livro', t: 'Estudar um livro a fundo', d: 'Capítulo por capítulo, com exercícios', ids: ['romanos', 'joao', 'livro:0', 'salmos'] },
   { id: 'epoca', t: 'Entender uma época da história bíblica', d: 'Da criação à igreja primitiva', ids: ['ep:origens', 'ep:exodo', 'ep:reino', 'ep:jesus'] },
   { id: 'tema', t: 'Aprender sobre um tema', d: 'Oração, família, finanças, ansiedade', ids: ['oracao', 'familia', 'ansiedade', 'financas'] },
-  { id: 'habito', t: 'Criar o hábito de ler todo dia', d: 'Leituras curtas para não parar', ids: ['salmos', 'proverbios', 'plano:salmos'] },
+  { id: 'habito', t: 'Criar o hábito de ler todo dia', d: 'Leituras curtas para não parar', ids: ['salmos', 'proverbios', 'joao'] },
   { id: 'escola', t: 'Me preparar para a EBD ou Escola Sabatina', d: 'Contexto e perguntas antes da aula', ids: ['ep:jesus', 'romanos'] },
   { id: 'pregacao', t: 'Aprofundar as pregações do culto', d: 'Transformar cada pregação em estudo', ids: [] },
 ];
@@ -1767,10 +1769,10 @@ function sugerirLocal(texto, sel) {
   const t = norm(texto || ''), out = [];
   const add = id => { if (!out.includes(id) && trilha(id)) out.push(id); };
   (sel || []).forEach(x => { const o = OBJ_OPCOES.find(y => y.id === x); if (o && o.ids[0]) add(o.ids[0]); });
-  if (/(biblia|palavra).*(toda|inteira|completa)|(toda|inteira).*biblia|1 ano|um ano|365/.test(t)) add('plano:biblia1ano');
-  if (/novo testamento/.test(t)) add('plano:nt90');
-  if (/antigo testamento|velho testamento/.test(t)) add('plano:at1ano');
-  if (/evangelho/.test(t)) { add('plano:evangelhos'); add('joao'); }
+  if (/(biblia|palavra).*(toda|inteira|completa)|(toda|inteira).*biblia|1 ano|um ano|365/.test(t)) add('livro:0');
+  if (/novo testamento/.test(t)) { add('joao'); add('livro:39'); }
+  if (/antigo testamento|velho testamento/.test(t)) add('livro:0');
+  if (/evangelho/.test(t)) { add('joao'); add('livro:39'); }
   LIVROS.forEach(([n], b) => { if (new RegExp('\\b' + norm(n) + '\\b').test(t) && n !== 'Jó') add(CURADOS[n] || 'livro:' + b); });
   [...TRILHAS.filter(x => x.tipo === 'Personagem'), ...PERSONAGENS].forEach(p => { if (t.includes(norm(p.nome.split(',')[0]).split(' ')[0])) add(p.id); });
   const ep = { 'ep:origens': /criacao|patriarca|genesis|diluvio/, 'ep:exodo': /exodo|deserto|egito|mana|sinai/, 'ep:juizes': /juizes|conquista|canaa/, 'ep:reino': /reis|reino|rei davi|salomao|monarquia/, 'ep:profetas': /profeta/, 'ep:exilio': /exilio|babilonia|retorno/, 'ep:jesus': /vida de jesus|jesus/, 'ep:igreja': /igreja primitiva|apostolo|atos|pentecostes/ };
@@ -1781,12 +1783,16 @@ function sugerirLocal(texto, sel) {
   if (/livro/.test(t)) ['romanos', 'joao', 'livro:0', 'salmos'].forEach(add);
   if (/epoca|historia|periodo|cronolog/.test(t)) ['ep:origens', 'ep:exodo', 'ep:reino', 'ep:jesus'].forEach(add);
   if (/tema|vida crista|assunto/.test(t)) ['oracao', 'familia', 'ansiedade', 'financas'].forEach(add);
-  if (/todo dia|habito|voltar|parei|constancia/.test(t)) ['salmos', 'proverbios', 'plano:evangelhos'].forEach(add);
+  if (/todo dia|habito|voltar|parei|constancia|nunca li/.test(t)) ['salmos', 'proverbios', 'joao'].forEach(add);
   if (/ebd|escola sabatina|escola dominical|aula|professor/.test(t)) ['romanos', 'ep:jesus'].forEach(add);
   (sel || []).forEach(k => { const o = OBJ_OPCOES.find(x => x.id === k); if (o) o.ids.slice(0, 2).forEach(add); });
   (sel || []).forEach(k => { const o = OBJ_OPCOES.find(x => x.id === k); if (o) o.ids.slice(2).forEach(add); });
-  if (out.length < 3) ['plano:biblia1ano', 'joao', 'oracao', 'per:moises'].forEach(add);
-  return out.slice(0, 10);
+  if (out.length < 3) ['joao', 'salmos', 'oracao', 'per:moises'].forEach(add);
+  return out.filter(id => { const tr = trilha(id); return tr && (plusAtivo() || tr.tipo !== 'Plano'); }).slice(0, 10);
+}
+function trilhasDoOnboarding() {
+  const ids = sugerirLocal(objTexto(), S.objSel).filter(id => !eRecursoPlus(id));
+  return (ids.length ? ids : ['joao']).slice(0, 2);
 }
 
 /* Hinários (o Manna não reproduz letras protegidas por direitos autorais) */
@@ -1872,42 +1878,25 @@ async function genDuvida(q) {
   return { id: 'p' + uid(), q, cat: 'Sua pergunta', biblia: r.biblia || '', refs: r.refs || '', trad: r.trad || {}, comum: r.comum || '', ia: true };
 }
 
-/* Grupo (simulado neste aparelho) */
-const MEMBROS = [
-  { nome: 'Débora', base: 6, rate: 3.1, freq: 6 }, { nome: 'Pr. Samuel', base: 9, rate: 3.4, freq: 6 },
-  { nome: 'Lucas', base: 2, rate: 1.6, freq: 4 }, { nome: 'Raquel', base: 4, rate: 2.6, freq: 5 }, { nome: 'Tiago', base: 1, rate: 0.9, freq: 3 },
-];
-/* Membro de exemplo leu num dia? (determinístico, conforme a frequência dele por semana) */
-const leuNoDia = (m, k) => hash(k + m.nome) % 7 < m.freq;
-function ofensivaDe(m) { let n = 0, k = todayK(); if (!leuNoDia(m, k)) k = addDays(k, -1); while (n < 60 && leuNoDia(m, k)) { n++; k = addDays(k, -1); } return n; }
+/* Grupo neste aparelho: só o criador até alguém entrar com o código. */
 function membrosHoje() {
-  const t = todayK(), out = MEMBROS.filter(m => leuNoDia(m, t)).map(m => ({ nome: m.nome }));
-  if (studiedToday() || (S.group && S.group.feed.some(p => p.me && p.d === t))) out.unshift({ nome: S.nome || 'Você', me: true });
+  const t = todayK(), out = [];
+  if (studiedToday() || (S.group && S.group.feed.some(p => p.me && p.d === t))) out.push({ nome: S.nome || 'Você', me: true });
   return out;
 }
 function membrosLista() {
-  const t = todayK();
-  const eu = { nome: S.nome || 'Você', me: true, hoje: studiedToday(), ofensiva: S.streak.count };
-  return [eu].concat(MEMBROS.map(m => ({ nome: m.nome, ex: true, hoje: leuNoDia(m, t), ofensiva: ofensivaDe(m) })));
+  return [{ nome: S.nome || 'Você', me: true, hoje: studiedToday(), ofensiva: S.streak.count }];
 }
 function makeGroup(nome, des) {
   const t = todayK();
   S.group = {
     nome, code: Math.random().toString(36).slice(2, 8).toUpperCase(), desafio: des, start: t, chapAtStart: S.chapters,
-    feed: [
-      { id: uid(), who: 'Pr. Samuel', sala: 'discussao', d: addDays(t, -1), text: 'Começamos o desafio. Leiam com calma e postem o que Deus falar com vocês.', ref: '', r: { amem: 4, gloria: 2, orando: 1 }, mine: {}, comments: [] },
-      { id: uid(), who: 'Débora', sala: 'discussao', d: t, text: 'Li dois capítulos no ônibus hoje. Marcos 1 me lembrou que Jesus começou o ministério orando cedo.', ref: 'Marcos 1:35', caps: 2, r: { amem: 3, gloria: 1, orando: 0 }, mine: {}, comments: [{ who: 'Raquel', text: 'Que lindo! Amanhã leio no ônibus também.' }] },
-      { id: uid(), who: 'Raquel', sala: 'oracao', d: t, text: 'Orem pela minha mãe. Ela está no hospital.', ref: '', r: { amem: 2, gloria: 0, orando: 5 }, mine: {}, comments: [] },
-      { id: uid(), who: 'Lucas', sala: 'gratidao', d: t, text: 'Grato pelo emprego novo. Deus sustentou a espera.', ref: '', r: { amem: 3, gloria: 2, orando: 0 }, mine: {}, comments: [] },
-    ],
+    feed: [],
   };
 }
 function ranking() {
-  const g = S.group, days = Math.max(0, diff(g.start, todayK())) + 1;
-  const janela = Math.max(days, 7), diasDe = m => Array.from({ length: janela }, (_, i) => addDays(todayK(), -i)).filter(k => leuNoDia(m, k)).length;
-  const rows = MEMBROS.map(m => ({ nome: m.nome, caps: Math.floor(m.base + m.rate * (days - 1)), ex: true, dias: diasDe(m) }));
-  rows.push({ nome: S.nome || 'Você', caps: Math.max(0, S.chapters - g.chapAtStart), me: true, dias: S.days.filter(k => k >= g.start).length });
-  return rows.sort((a, b) => b.caps - a.caps || (a.me ? -1 : b.me ? 1 : a.nome.localeCompare(b.nome, 'pt')));
+  const g = S.group;
+  return [{ nome: S.nome || 'Você', caps: Math.max(0, S.chapters - g.chapAtStart), me: true, dias: S.days.filter(k => k >= g.start).length }];
 }
 function postFeed(text, ref, extra) {
   if (!S.group) return;
@@ -1940,7 +1929,7 @@ function perfilIgreja() {
 function termosBuscaIgreja(perfil) {
   const p = perfil || {};
   const txt = norm(p.objetivo || '');
-  const partes = [p.denom && p.denom !== 'Outra' ? 'igreja ' + p.denom : 'igreja evangélica'];
+  const partes = [p.denom && p.denom !== 'Outra' ? 'igreja ' + p.denom : 'igreja'];
   if (/jovem|juventude/.test(txt)) partes.push('culto jovem');
   if (/familia|filho|crianca|infantil/.test(txt)) partes.push('ministério infantil');
   if (p.celula === 'Célula' || p.celula === 'Os dois') partes.push('célula');
@@ -1951,7 +1940,7 @@ function porqueBusca(perfil) {
   const p = perfil || {};
   if (p.denom && p.denom !== 'Outra') return 'A busca usa a denominação que você já informou no cadastro, para achar um culto perto.';
   if (p.celula === 'Célula' || p.celula === 'Os dois') return 'Você já disse que participa de célula, então a busca inclui esse termo.';
-  if (p.momento === 'Ainda estou conhecendo') return 'Você está conhecendo Jesus, então a busca fica em uma igreja evangélica perto de você.';
+  if (p.momento === 'Ainda estou conhecendo') return 'Você está conhecendo Jesus, então a busca fica em uma igreja perto de você.';
   return 'A busca usa só o que o seu cadastro já tem, sem um questionário novo.';
 }
 function pontuarIgreja(ig, perfil) {
@@ -1974,7 +1963,7 @@ function igrejasCompativeis(perfil, base) {
 }
 function urlMapaIgreja(provedor, termos, lugar, geo) {
   const limpo = s => String(s || '').replace(/[\u0000-\u001f<>"']/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
-  let q = limpo(termos) || 'igreja evangélica';
+  let q = limpo(termos) || 'igreja';
   const cidade = limpo(lugar);
   if (cidade) q = (q + ' ' + cidade).trim();
   else if (geo && Number.isFinite(Number(geo.lat)) && Number.isFinite(Number(geo.lng))) q = (q + ' perto de ' + Number(geo.lat).toFixed(3) + ',' + Number(geo.lng).toFixed(3)).trim();
@@ -2005,7 +1994,8 @@ function vTarefas() {
   ensureQuests();
   let h = '<section class="tarefas"><div class="sec-h"><h2>Desafios de hoje</h2>' + (boostOn() ? '<span class="boost">XP em dobro por ' + Math.ceil((S.boostUntil - Date.now()) / 60000) + ' min</span>' : '') + '</div><ul>';
   S.quests.list.forEach((q, i) => {
-    const def = questDef(q.id), ok = q.p >= q.n;
+    const def = questDef(q.id); if (!def || !Number.isFinite(q.n)) return;
+    const ok = q.p >= q.n;
     h += '<li class="' + (ok ? 'ok' : '') + '"><span class="tk">' + (ok ? icon('check', 'ic xs') : '') + '</span><span class="tt">' + def.t(q.n) + '</span>' +
       (q.claimed ? '<span class="muted">+10 grãos</span>' : ok ? '<button class="btn mini" data-a="claim" data-i="' + i + '">Pegar 10 grãos</button>' : '<span class="muted tnum">' + Math.min(q.p, q.n) + '/' + q.n + '</span>') + '</li>';
   });
@@ -2034,8 +2024,8 @@ function vJornada() {
   if (d < n) {
     const l = t.licoes[d];
     h += studiedToday()
-      ? '<div class="hoje done"><div><small>Porção de hoje colhida</small><b>Próxima: ' + esc(l.plano ? 'Dia ' + (d + 1) : l.titulo) + '</b></div><button class="btn mini sec-dark" data-a="startLesson" data-i="' + d + '">Ler mais uma</button></div>'
-      : '<div class="hoje"><div><small>Sua porção de hoje · ' + esc(l.ref) + '</small><b>' + esc(l.plano ? 'Dia ' + (d + 1) : l.titulo) + '</b></div><button class="btn mini" data-a="startLesson" data-i="' + d + '">Colher</button></div>';
+      ? '<div class="hoje done"><div><small>Porção de hoje lida</small><b>Próxima: ' + esc(l.plano ? 'Dia ' + (d + 1) : l.titulo) + '</b></div><button class="btn mini sec-dark" data-a="startLesson" data-i="' + d + '">Ler mais uma</button></div>'
+      : '<div class="hoje"><div><small>Sua porção de hoje · ' + esc(l.ref) + '</small><b>' + esc(l.plano ? 'Dia ' + (d + 1) : l.titulo) + '</b></div><button class="btn mini" data-a="startLesson" data-i="' + d + '">Ler a porção de hoje</button></div>';
   } else h += '<div class="hoje done"><div><small>Glória a Deus!</small><b>Você terminou ' + esc(t.nome) + '</b></div><button class="btn mini" data-a="open" data-ov="plano">Próxima etapa</button></div>';
   h += '<div class="xp-row"><span class="line on-dark"><i style="width:' + Math.min(100, xpd / S.goal * 100) + '%"></i></span><small class="tnum">' + Math.min(xpd, S.goal) + '/' + S.goal + ' XP hoje</small></div></header>';
   h += '<main class="screen jornada">';
@@ -2333,24 +2323,25 @@ function vLessonScreen() {
     h += '<div class="center-col pad-y">' + ART.mani('mani m-lg', 'pensativo', 'Estou preparando a sua meditação.') + '<p class="muted">Leva alguns segundos.</p></div>';
     return h + '</main><footer class="lfoot"><button class="btn sec" data-a="semEsperar">Seguir sem esperar</button></footer></div>';
   }
-  const check = (k, label) => '<label class="check big"><input type="checkbox" data-passo="' + k + '"' + (L.checks && L.checks[k] ? ' checked' : '') + '> ' + label + '</label>';
   if (s.k === 'cita') {
     const v = dev.verso || (L.vs[0] ? { ref: vref(L.vs[0]), t: L.vs[0].t } : null);
     h += '<article class="devo"><p class="muted">Citação do dia</p><h1 class="sc-t">' + esc(dev.tema) + '</h1>' +
       (v ? '<blockquote class="vchave"><p>' + esc(v.t) + '</p><cite>' + esc(v.ref) + ' · Bíblia Livre</cite></blockquote>' : '<p class="note">Abra ' + esc(l.ref) + ' e leia o versículo que mais tocar você.</p>') + '</article>';
-    return h + '</main><footer class="lfoot">' + check('cita', 'Li esta citação') + '<button class="btn" data-a="next"' + (L.checks && L.checks.cita ? '' : ' disabled') + '>Ir para a passagem' + icon('voltar', 'ic flip') + '</button></footer></div>';
+    return h + '</main><footer class="lfoot"><button class="btn" data-a="next">Ir para a passagem' + icon('voltar', 'ic flip') + '</button></footer></div>';
   }
   if (s.k === 'leia') {
     const ver = S.quiz.versao && !/Outra|BLIVRE/.test(S.quiz.versao) ? S.quiz.versao : '';
     h += '<article class="intro"><h1 class="sc-t">' + esc(l.plano ? l.ref : l.titulo) + '</h1><p class="sc-ctx">Leia com calma, como quem senta à mesa com Deus.</p>' + (t.nota ? '<p class="note">' + esc(t.nota) + '</p>' : '') + '</article>';
     h += L.vs.length ? '<article class="bible" style="--fs:' + S.fonte + 'px">' + bibleText(L.vs) + '<p class="fine">Bíblia Livre.' + (ver ? ' Se preferir, acompanhe na ' + ver + '.' : '') + '</p></article>' : '<p class="note">Abra a sua Bíblia em ' + esc(l.ref) + ' e leia com calma.</p>';
-    return h + '</main><footer class="lfoot"><label class="check big" for="l-lido"><input type="checkbox" id="l-lido"' + (L.lido ? ' checked' : '') + '> Li ' + esc(l.ref) + '</label><button class="btn" data-a="next"' + (L.lido ? '' : ' disabled') + '>Ir para o devocional' + icon('voltar', 'ic flip') + '</button></footer></div>';
+    return h + '</main><footer class="lfoot"><button class="btn" data-a="next">Ir para o devocional' + icon('voltar', 'ic flip') + '</button></footer></div>';
   }
   if (s.k === 'devo') {
     h += '<article class="devo"><h1 class="sc-t">' + esc(dev.tema) + '</h1>' + dev.meditacao.map(p => '<p class="med">' + esc(p) + '</p>').join('') +
       (dev.hoje ? '<div class="hoje-card"><p>' + esc(dev.hoje) + '</p></div>' : '') + '</article>';
-    const iaBtn = S.iaPermitida && !dev.ia ? '<button class="btn sec" data-a="aprofundar">' + (L.devCarregando ? 'Preparando…' : 'Aprofundar com a IA') + '</button>' : '';
-    return h + '</main><footer class="lfoot">' + iaBtn + check('devo', 'Li o devocional') + '<button class="btn" data-a="next"' + (L.checks && L.checks.devo ? '' : ' disabled') + '>Ir para a oração' + icon('voltar', 'ic flip') + '</button></footer></div>';
+    const iaBtn = SAMPLE && S.iaPermitida && !dev.ia
+      ? '<button class="btn sec" data-a="aprofundar">' + (L.devCarregando ? 'Preparando…' : 'Aprofundar com a IA') + '</button>'
+      : (!SAMPLE && !dev.ia ? '<p class="fine">A IA não está disponível neste aparelho. O devocional pronto continua aqui.</p>' : '');
+    return h + '</main><footer class="lfoot">' + iaBtn + '<button class="btn" data-a="next">Ir para a oração' + icon('voltar', 'ic flip') + '</button></footer></div>';
   }
   h += ART.mani('mani m-sm row', 'orando', 'Vamos orar com calma.') + '<article class="devo"><h1 class="sc-t">Vamos orar</h1><p class="muted">Leia devagar, ou use como ponto de partida para a sua própria oração.</p><blockquote class="oracao">' + esc(dev.oracao) + '</blockquote></article>';
   return h + '</main><footer class="lfoot"><div class="row"><button class="btn sec" data-a="ouvir" data-t="oracao">Ouvir</button><button class="btn sec" data-a="audioPlus">Áudio caprichado ' + icon('cadeado', 'ic sm') + '</button></div><button class="btn" data-a="amem">Amém' + icon('voltar', 'ic flip') + '</button></footer></div>';
@@ -2362,7 +2353,7 @@ function vFim(L) {
   const tFim = trilha(L.id);
   const figuraFim = (!L.review && tFim && isDone(L.id)) ? ART.mani('mani m-lg', 'oliveira', falaTrilha(tFim.nome))
     : (!L.review && todayXP() >= S.goal) ? ART.mani('mani m-lg', 'grata', 'Glória a Deus! Meta de hoje cumprida.')
-    : ART.mani('mani m-lg', 'feliz', L.review ? 'Que bom voltar a este texto!' : 'Glória a Deus! Porção colhida.');
+    : ART.mani('mani m-lg', 'feliz', L.review ? 'Que bom voltar a este texto!' : 'Glória a Deus! Porção lida.');
   return '<div class="lesson"><main class="lz fim">' + figuraFim +
     '<article class="diario"><p class="muted">' + fmt(todayK(), { weekday: 'long', day: 'numeric', month: 'long' }) + '</p><h1>' + esc(r.tema || l.ref) + '</h1><p class="muted">' + esc(l.ref) + '</p><ul>' +
     linha('XP ganho', '+<span data-count="' + r.xp + '">0</span>') + linha('Reflexões escritas', r.reflexoes) + linha('Tempo com Deus', r.tempo) + (r.grains ? linha('Grãos de maná', '+' + r.grains) : '') +
@@ -2391,7 +2382,7 @@ function finishLesson() {
   document.querySelectorAll('[id^="rf-"]').forEach(el => { respostas(L)[Number(el.id.slice(3))] = el.value; });
   const reflexoes = respostas(L).filter(x => x && x.trim()).length;
   const secs = Math.round((Date.now() - L.t0) / 1000), tempo = Math.floor(secs / 60) + ':' + pad(secs % 60);
-  let base = L.review ? 5 : 15;
+  let base = L.review ? 5 : 20;
   if (!L.review && reflexoes) base += 5;
   const boost = boostOn(), xp = addXP(base);
   let grains = 0, up = false;
@@ -2403,7 +2394,8 @@ function finishLesson() {
     if (reflexoes) { S.perfect++; bump('reflexao', reflexoes); }
     bump('licoes', 1); grains = reflexoes ? 8 : 5; S.grains += grains;
     up = study(l.caps);
-    if (S.group) postFeed('Colhi a porção de hoje: ' + (L.dev ? L.dev.tema : l.titulo) + '.', L.dev && L.dev.verso ? L.dev.verso.ref : l.ref);
+    parseRef(l.ref).forEach(s => { const k = s.b + ':' + s.c; if (!S.lidos[k]) S.lidos[k] = todayK(); });
+    if (S.group) postFeed('Li a porção de hoje: ' + (L.dev ? L.dev.tema : l.titulo) + '.', L.dev && L.dev.verso ? L.dev.verso.ref : l.ref);
     if (isDone(L.id)) setTimeout(() => toast('Meta concluída: ' + t.nome), 1500);
   } else { up = study(0); }
   checkAch(); save();
@@ -2466,20 +2458,8 @@ function objPronto() { return (S.objSel || []).length > 0 || S.objetivo.trim().l
 function vObjetivo(s) {
   let h = '<main class="screen">' + quizHead(s) + '<h1 class="qt">O que você quer viver com a Bíblia este ano?</h1><p class="lede">Marque quantos quiser.</p>' + vFaixas() +
     '<label class="field">Quer contar com suas palavras?<textarea id="obj" rows="3" maxlength="400" placeholder="Ex.: Quero entender os profetas e a vida de Daniel">' + esc(S.objetivo) + '</textarea></label>';
-  return h + '<div class="sticky-cta"><button class="btn" data-a="objNext"' + (objPronto() ? '' : ' disabled') + '>Ver sugestões</button></div></main>';
+  return h + '<div class="sticky-cta"><button class="btn" data-a="objNext"' + (objPronto() ? '' : ' disabled') + '>Continuar</button></div></main>';
 }
-function vQuizSug(s) {
-  const sg = sugestoes();
-  if (!S.quiz.trilhas.length && !ui.sugInit) {
-    S.quiz.trilhas = sg.ids.filter(id => !eRecursoPlus(id) || plusAtivo()).slice(0, 2);
-    if (!S.quiz.trilhas.length) S.quiz.trilhas = ['joao'];
-    ui.sugInit = true; save();
-  }
-  let h = '<main class="screen">' + quizHead(s) + '<h1 class="qt">Trilhas para o seu objetivo</h1><p class="lede">Escolha quantas quiser. Dá para mudar quando precisar.</p>';
-  h += vSugestoes(true);
-  return h + '<div class="sticky-cta"><button class="btn" data-a="next"' + (S.quiz.trilhas.length ? '' : ' disabled') + '>Continuar com ' + plural(S.quiz.trilhas.length, 'meta', 'metas') + '</button></div></main>';
-}
-
 /* ---------- Meu plano ---------- */
 function vPlano() {
   let h = ovHead('Meu plano') + '<main class="screen"><h1 class="h1">Seu ano na Palavra</h1>';
@@ -2577,10 +2557,10 @@ function vBiblia() {
   h += '<div class="reader-h"><button class="iconbtn" data-a="bibChap" data-d="-1" aria-label="Capítulo anterior"' + (B.c > 1 ? '' : ' disabled') + '>' + icon('voltar') + '</button><button class="link" data-a="bibBook" data-b="' + B.b + '"><b>' + n + ' ' + B.c + '</b></button><button class="iconbtn flip" data-a="bibChap" data-d="1" aria-label="Próximo capítulo"' + (B.c < k ? '' : ' disabled') + '>' + icon('voltar') + '</button></div>' +
     '<div class="row fsz"><button class="pill" data-a="fonte" data-d="-1" aria-label="Diminuir letra">A−</button><button class="pill" data-a="fonte" data-d="1" aria-label="Aumentar letra">A+</button><button class="pill" data-a="foco">Leitura focada</button><button class="pill" data-a="ouvirCap">Ouvir</button></div>' +
     '<p class="fine">' + esc(SAFARI_VOZ) + '</p>';
-  h += '<article class="bible" style="--fs:' + S.fonte + 'px">' + bibleText(vs, { tap: true, sel }) + '</article>';
+  h += '<article class="bible' + (sel.length ? ' com-sel' : '') + '" style="--fs:' + S.fonte + 'px">' + bibleText(vs, { tap: true, sel }) + '</article>';
   if (sel.length) {
     const txt = selText();
-    h += '<div class="selbar"><span class="tnum">' + plural(sel.length, 'versículo', 'versículos') + '</span><button class="btn mini" data-a="copy" data-t="' + esc(txt) + '">Copiar</button><button class="btn mini sec" data-a="marcar">Marcar</button><button class="btn mini sec" data-a="explicar">Explicar</button><button class="btn mini sec" data-a="anotar">Anotar ' + (plusAtivo() ? '' : icon('cadeado', 'ic xs')) + '</button><button class="btn mini sec" data-a="exportar">Exportar ' + (plusAtivo() ? '' : icon('cadeado', 'ic xs')) + '</button><button class="btn mini sec" data-a="comparar">Versões ' + (plusAtivo() ? '' : icon('cadeado', 'ic xs')) + '</button>' + (S.group ? '<button class="btn mini sec" data-a="shareVerses">Postar no grupo</button>' : '') + '<button class="link" data-a="clearSel">Limpar</button></div>';
+    h += '<div class="selbar"><span class="tnum">' + plural(sel.length, 'versículo', 'versículos') + '</span><button class="btn mini" data-a="copy" data-t="' + esc(txt) + '">Copiar</button><button class="btn mini sec" data-a="marcar">Marcar</button><button class="btn mini sec" data-a="explicar">Explicar</button><button class="btn mini sec" data-a="anotar">Anotar ' + (plusAtivo() ? '' : icon('cadeado', 'ic xs')) + '</button><button class="btn mini sec" data-a="exportar">Exportar ' + (plusAtivo() ? '' : icon('cadeado', 'ic xs')) + '</button><button class="btn mini sec" data-a="comparar">Versões ' + (plusAtivo() ? '' : icon('cadeado', 'ic xs')) + '</button>' + (S.group ? '<button class="btn mini sec" data-a="shareVerses">Postar no grupo</button>' : '') + '<button class="btn mini sec" data-a="clearSel">Limpar</button></div>';
   }
   h += S.lidos[key] ? '<p class="lido-ok">' + icon('check', 'ic sm') + ' Você leu este capítulo em ' + fmt(S.lidos[key], { day: 'numeric', month: 'short' }) + '.</p>' + (B.c < k ? '<button class="btn sec" data-a="bibChap" data-d="1">Próximo: ' + n + ' ' + (B.c + 1) + '</button>' : '')
     : '<button class="btn" data-a="bibRead">Marcar como lido · +5 XP</button>';
@@ -2631,50 +2611,24 @@ if (window.claude && window.claude.use) {
 
 /* Manna: telas, render e ações. */
 
-/* ---------- Onboarding ---------- */
+/* ---------- Onboarding: boas-vindas, igreja, leitura, objetivo, nome, plano ---------- */
 const QUIZ = [
   { k: 'denom', t: 'Qual é a sua igreja ou denominação?', sub: 'Nas dúvidas, a visão da sua tradição aparece primeiro.', fala: '', opts: DENOMINACOES.map(d => d[0]) },
-  { k: 'convertido', t: 'Há quanto tempo você é convertido?', fala: 'Há quanto tempo você caminha com Jesus?', opts: ['Menos de 1 ano', 'De 1 a 5 anos', 'De 5 a 15 anos', 'Mais de 15 anos', 'Ainda estou conhecendo'] },
-  { k: 'leitura', t: 'Como está sua leitura bíblica hoje?', fala: 'Sem julgamento: como está sua leitura da Bíblia?', opts: ['Leio todo dia', 'Leio às vezes', 'Parei de ler'] },
-  { k: 'minutos', t: 'Quanto tempo você tem por dia?', fala: 'Quanto tempo por dia você quer separar?', opts: [[5, '5 minutos · leve'], [10, '10 minutos · firme'], [20, '20 minutos · intenso']] },
+  { k: 'leitura', t: 'Como está sua leitura bíblica hoje?', fala: 'Sem julgamento: como está sua leitura da Bíblia?', opts: ['Leio todo dia', 'Leio às vezes', 'Parei de ler', 'Nunca li a Bíblia'] },
   { k: 'objetivo', t: 'Qual é o seu objetivo para este ano?' },
-  { k: 'sugestoes', t: 'Sugestões para o seu objetivo' },
-  { k: 'celula', t: 'Você participa de célula ou EBD?', fala: 'Você participa de célula ou de EBD?', opts: ['Célula', 'EBD', 'Os dois', 'Nenhum dos dois'] },
-  { k: 'versao', t: 'Qual versão da Bíblia você usa?', sub: 'O Manna já vem com a Bíblia Livre completa para ler aqui. Se na igreja você usa outra, pode acompanhar nela também.', fala: 'Qual versão da Bíblia você usa? O Manna já vem com a Bíblia Livre completa para ler aqui. Se na igreja você usa outra, dá para acompanhar nela também.', opts: [
-    { v: 'BLIVRE', l: 'Bíblia Livre', tag: 'Já vem no app', d: 'Tradução brasileira de 2018, feita a partir do hebraico e do grego. Você lê o texto completo aqui no Manna, sem precisar abrir outra Bíblia.' },
-    { v: 'ARA', l: 'Almeida Revista e Atualizada (ARA)', d: 'Linguagem formal e muito fiel ao original. Comum em igrejas batistas, presbiterianas e adventistas.' },
-    { v: 'ARC', l: 'Almeida Revista e Corrigida (ARC)', d: 'A mais tradicional, com português clássico ("vós", "porventura"). Muito usada nas Assembleias de Deus.' },
-    { v: 'ACF', l: 'Almeida Corrigida Fiel (ACF)', d: 'Almeida tradicional baseada no Textus Receptus. Preferida por quem valoriza esse texto grego.' },
-    { v: 'NAA', l: 'Nova Almeida Atualizada (NAA)', d: 'Revisão de 2017 da Almeida: mantém a precisão da ARA com um português mais fluente.' },
-    { v: 'NVI', l: 'Nova Versão Internacional (NVI)', d: 'Português atual e claro, equilibrando fidelidade e facilidade de leitura.' },
-    { v: 'NTLH', l: 'Nova Tradução na Linguagem de Hoje (NTLH)', d: 'Linguagem simples do dia a dia. Boa para quem está começando ou lê com crianças.' },
-    { v: 'Outra ou não sei', l: 'Outra ou não sei', d: 'Sem problema. Você lê na Bíblia Livre do app.' },
-  ] },
-  { k: 'horario', t: 'Qual horário você prefere para o lembrete?', fala: 'Que horas eu te lembro da sua porção?', opts: ['6h', '7h', '12h', '19h', '21h'] },
 ];
-const goalFor = m => ({ 5: 20, 10: 30, 20: 50 }[m] || 30);
-
 function vOnboarding() {
   const s = S.step;
-  if (s === 0) return '<main class="onb-hero"><div class="onb-top">' + ART.logo('logo md') + '<span class="brand">manna</span></div><div class="onb-mid">' + ART.mani('mani m-hero', 'leitora', 'Oi! Eu sou Mani. Vamos colher sua porção de hoje?') +
+  if (s === 0) return '<main class="onb-hero"><div class="onb-top">' + ART.logo('logo md') + '<span class="brand">manna</span></div><div class="onb-mid">' + ART.mani('mani m-hero', 'leitora', 'Oi! Eu sou Mani. Vamos ler sua porção de hoje?') +
     '<h1>Sua porção diária da Palavra</h1><p>Lições curtas na Bíblia, a pregação do culto virando estudo e os irmãos da sua igreja junto com você.</p>' +
     '<button class="btn" data-a="next">Montar meu plano' + icon('voltar', 'ic flip') + '</button><p class="fine">Leva 1 minuto.</p></div></main>';
-  if (s >= 1 && s <= QUIZ.length) return QUIZ[s - 1].k === 'objetivo' ? vObjetivo(s) : QUIZ[s - 1].k === 'sugestoes' ? vQuizSug(s) : vQuiz(QUIZ[s - 1], s);
-  if (s === QUIZ.length + 1) return vResultado();
-  if (s === QUIZ.length + 2) return vNome();
-  if (s === QUIZ.length + 3) return vAviso();
-  if (s === QUIZ.length + 4) return vWidget();
-  return vConvite();
+  if (s >= 1 && s <= QUIZ.length) return QUIZ[s - 1].k === 'objetivo' ? vObjetivo(s) : vQuiz(QUIZ[s - 1], s);
+  if (s === QUIZ.length + 1) return vNome();
+  if (s === QUIZ.length + 2) return vResultado();
+  return vResultado();
 }
 function vNome() {
   return '<main class="screen">' + ART.mani('mani m-md row', 'leitora', 'Como posso te chamar?') + '<h1 class="h1">Qual é o seu nome?</h1><form class="form" data-f="onome"><label>Seu nome<input id="ob-nome" maxlength="30" value="' + esc(S.nome) + '" placeholder="Como você quer ser chamado"></label><button class="btn" type="submit">Continuar</button></form></main>';
-}
-function vAviso() {
-  const h = S.quiz.horario || S.hora || '7h';
-  return '<main class="screen">' + ART.mani('mani m-md row', 'leitora', 'Que horas eu te lembro?') + '<h1 class="h1">Lembrete às ' + esc(h) + '</h1><p class="lede">O horário padrão é 7h. O aviso de verdade, com o app fechado, chega quando houver servidor. Agora eu só guardo a sua escolha neste aparelho.</p><button class="btn" data-a="pedirAviso">Permitir aviso</button><button class="btn sec" data-a="pularAviso">Agora não</button></main>';
-}
-function vWidget() {
-  return '<main class="screen">' + ART.mani('mani m-md row', 'joinha', 'A ofensiva na tela de início.') + '<h1 class="h1">Quer o Manna na tela de início?</h1><p class="lede">No iPhone, toque em Compartilhar e depois em Adicionar à Tela de Início. O widget com a ofensiva, na tela bloqueada, fica para uma próxima versão.</p><button class="btn" data-a="querWidget">Quero o atalho</button><button class="btn sec" data-a="pularWidget">Agora não</button></main>';
 }
 function quizHead(s) {
   return '<div class="qhead"><button class="iconbtn" data-a="back" aria-label="Voltar">' + icon('voltar') + '</button><span class="tnum muted">' + s + ' de ' + QUIZ.length + '</span></div><div class="segs">' + QUIZ.map((_, i) => '<i class="' + (i + 1 < s ? 'on' : i + 1 === s ? 'now' : '') + '"></i>').join('') + '</div>';
@@ -2694,18 +2648,19 @@ function vQuiz(q, s) {
   return h + '</div></main>';
 }
 function vResultado() {
+  if (!S.quiz.trilhas.length) S.quiz.trilhas = trilhasDoOnboarding();
   const q = S.quiz, first = trilha(q.trilhas[0]);
   if (!first || !first.licoes.length) return '<main class="screen"><h1 class="h1">Escolha uma trilha</h1><p class="note">Volte um passo e marque pelo menos uma trilha para montar o plano.</p><button class="btn" data-a="back">Voltar</button></main>';
-  const des = (q.celula === 'Célula' || q.celula === 'Os dois') ? 'Chame sua célula para "Evangelhos em 30 dias".' : 'Faça 7 dias seguidos e ganhe a medalha Fiel.';
+  const des = 'Leia a porção de hoje e comece a sua sequência de 7 dias.';
   let h = '<main class="screen">' + ART.mani('mani m-md row', 'joinha', 'Pronto! Seu plano está montado.') + '<h1 class="h1">Seu plano para 2027</h1><p class="lede">Começa hoje, ' + fmt(todayK()) + '.</p>';
   h += '<section class="plan-path">';
   q.trilhas.forEach((id, i) => {
     const t = trilha(id);
     h += '<div class="pp"><span class="pp-n">' + (i + 1) + '</span><div><b>' + t.nome + '</b><small class="muted">' + plural(t.licoes.length, 'lição', 'lições') + ' · até ' + fmt(planEnd(id), { day: 'numeric', month: 'short', year: 'numeric' }) + '</small></div></div>';
   });
-  h += '</section><div class="stats3"><div><b class="tnum">' + goalFor(q.minutos) + '</b><span>XP por dia</span></div><div><b class="tnum">' + q.minutos + '</b><span>minutos</span></div><div><b>' + (q.horario || '7h') + '</b><span>lembrete</span></div></div>';
+  h += '</section><div class="stats3"><div><b class="tnum">' + (S.goal || 20) + '</b><span>XP por dia</span></div><div><b class="tnum">' + first.licoes.length + '</b><span>leituras</span></div><div><b>' + (q.horario || S.hora || '7h') + '</b><span>lembrete</span></div></div>';
   h += '<section class="card"><h3>Primeiro desafio</h3><p>' + des + '</p></section><section class="card"><h3>Sua primeira lição</h3><p><b>' + first.licoes[0].ref + '</b>: ' + first.licoes[0].titulo + '</p></section>';
-  return h + '<div class="sticky-cta"><button class="btn" data-a="next">Começar meu plano</button></div></main>';
+  return h + '<div class="sticky-cta"><button class="btn" data-a="finish">Começar meu plano</button></div></main>';
 }
 function planEnd(id) {
   let acc = 0; const rit = { 5: 5, 10: 6, 20: 7 }[S.quiz.minutos || 10] || 6;
@@ -2723,12 +2678,13 @@ function vPlus() {
   if (ui.plusMotivo) h += '<p>' + esc(ui.plusMotivo) + '</p>';
   h += '<ul class="perks"><li>' + icon('check', 'ic sm') + 'IA sem o limite diário</li><li>' + icon('check', 'ic sm') + 'Áudio caprichado, planos longos e cursos</li><li>' + icon('check', 'ic sm') + 'Comparar versões, anotações e exportar</li><li>' + icon('check', 'ic sm') + 'Plano Família e roupas do Mani</li></ul><div class="choices">';
   planos.forEach(([id, nome, preco, per]) => {
-    h += '<button type="button" class="choice plan' + (sel === id ? ' sel' : '') + '" data-a="plan" data-id="' + id + '" aria-pressed="' + (sel === id) + '"><span class="pl-l"><b>' + nome + '</b><small>Teste de ' + MANNA.trialDias + ' dias. Depois, ' + esc(preco) + ' ' + per + '.</small></span><span class="pl-p"><b class="tnum">' + esc(preco) + '</b></span></button>';
+    const temPreco = preco && preco !== 'R$ --';
+    h += '<button type="button" class="choice plan' + (sel === id ? ' sel' : '') + '" data-a="plan" data-id="' + id + '" aria-pressed="' + (sel === id) + '"><span class="pl-l"><b>' + nome + '</b><small>Teste de ' + MANNA.trialDias + ' dias' + (temPreco ? '. Depois, ' + esc(preco) + ' ' + per : '') + '.</small></span>' + (temPreco ? '<span class="pl-p"><b class="tnum">' + esc(preco) + '</b></span>' : '') + '</button>';
   });
   h += '</div>';
   h += plusAtivo()
-    ? '<p class="note">Teste ligado até ' + fmt(S.plusAte) + '. Nesta versão nada é cobrado.</p>'
-    : '<p class="note">O preço ainda não foi definido. Nesta versão nada é cobrado, e o teste fica só neste aparelho.</p><button class="btn" data-a="trial">Começar teste de ' + MANNA.trialDias + ' dias</button>';
+    ? '<p class="note">Teste ligado até ' + fmt(S.plusAte) + '.</p>'
+    : '<p class="note">Nada é cobrado agora. Você pode experimentar o Plus por ' + MANNA.trialDias + ' dias.</p><button class="btn" data-a="trial">Começar teste de ' + MANNA.trialDias + ' dias</button>';
   return h + '<p class="fine">A Bíblia, o devocional de hoje e o grupo continuam grátis.</p>';
 }
 function linkZap() {
@@ -2738,12 +2694,12 @@ function linkZap() {
 }
 function botaoZap() {
   const href = linkZap();
-  if (!href) return '<button class="btn sec" data-a="zapFalta">Falar no WhatsApp</button><p class="fine">O número do suporte ainda vai ser definido. Ele entra num único lugar do app, sem precisar procurar no código.</p>';
+  if (!href) return '';
   return '<a class="btn sec" href="' + href + '" target="_blank" rel="noopener noreferrer">Falar no WhatsApp<span class="sr-only"> (abre outra página)</span></a>';
 }
 function travaPlus(motivo) { ui.sheet = 'plus'; ui.plusMotivo = motivo || ''; keep(); }
 function prepararIa(aviso) {
-  if (!SAMPLE) return false;
+  if (!SAMPLE) { toast('A IA não está disponível neste aparelho. ' + (aviso || 'O restante do app continua funcionando.')); return false; }
   if (!S.iaPermitida) { toast('A IA está desligada. ' + (aviso || 'Dá para permitir de novo nos ajustes.')); return false; }
   if (!gastarIa()) { travaPlus('As ' + MANNA.iaGratisPorDia + ' perguntas grátis de hoje acabaram.'); return false; }
   return true;
@@ -2754,9 +2710,6 @@ function barraPlano(id) {
     return true;
   }
   return false;
-}
-function vConvite() {
-  return '<main class="screen">' + ART.mani('mani m-md row', 'joinha', 'Quem lê junto não para.') + '<h1 class="h1">Estude com a sua igreja</h1><p class="lede">Crie um grupo para a sua célula ou entre com o código de um irmão.</p>' + vGroupForms() + '<button class="btn sec" data-a="finish">Agora não</button></main>';
 }
 
 /* ---------- Domingo ---------- */
@@ -2782,7 +2735,7 @@ function vIgreja() {
     '<section class="card"><h3>Busca que combina com você</h3><p>' + esc(termos) + '</p><p class="fine">É grátis. Não faz parte do Manna Plus.</p></section>';
   if (lista.length) h += '<ul class="list">' + lista.map(ig => '<li><div class="pad-li"><b>' + esc(ig.nome) + (ig.exemplo ? ' (exemplo)' : '') + '</b><p>' + esc(ig.porque) + '</p></div></li>').join('') + '</ul>';
   else h += '<p class="note">Ainda não há uma lista de igrejas no Manna. Nenhum nome ou endereço é inventado. A busca abre no mapa com os termos do seu cadastro.</p>';
-  h += '<section class="card"><h3>Onde você está</h3><p>A localização não fica salva no Manna e não vai para nenhum servidor nosso. Ela só entra no link do mapa, se você pedir.</p>' +
+  h += '<section class="card"><h3>Onde você está</h3><p>A localização não fica salva no Manna. Ela só entra no link do mapa, se você pedir.</p>' +
     '<button class="btn" data-a="geoIgreja">Usar minha localização</button>' +
     '<label>Ou digite o bairro e a cidade<input id="ig-lugar" maxlength="80" placeholder="Ex.: Centro, Campinas" autocomplete="off" value="' + esc(lugar) + '"></label>' +
     '<div class="row"><button class="btn sec" data-a="mapaIgreja" data-p="apple">Abrir no Apple Maps</button><button class="btn sec" data-a="mapaIgreja" data-p="google">Abrir no Google Maps</button></div>' +
@@ -2802,7 +2755,7 @@ function vDiario() {
     '<h1 class="h1">Diário de hoje</h1><p class="lede">' + esc(q) + '</p>';
   if (marks.length) h += '<section class="card"><h3>Versículos marcados</h3><ul class="dots">' + marks.map(k => '<li>' + esc(k) + '</li>').join('') + '</ul></section>';
   h += '<form class="form" data-f="diario"><label class="field">Sua resposta<textarea id="di-txt" rows="5" maxlength="2000" placeholder="Escreva o que vier ao coração"></textarea></label><button class="btn" type="submit">Guardar</button></form>';
-  h += S.iaPermitida ? '<button class="btn sec" data-a="diarioIa">Pergunta da IA' + (plusAtivo() ? '' : ' ' + icon('cadeado', 'ic sm')) + '</button><p class="fine">A pergunta do Mani é grátis. A pergunta da IA usa o limite do dia, ou o Manna Plus.</p>' : '<p class="note">A IA está desligada. O diário continua com a pergunta do Mani.</p>';
+  h += SAMPLE && S.iaPermitida ? '<button class="btn sec" data-a="diarioIa">Pergunta da IA' + (plusAtivo() ? '' : ' ' + icon('cadeado', 'ic sm')) + '</button><p class="fine">A pergunta do Mani é grátis. A pergunta da IA usa o limite do dia, ou o Manna Plus.</p>' : '<p class="note">' + (SAMPLE ? 'A IA está desligada. O diário continua com a pergunta do Mani.' : 'A pergunta do Mani continua aqui. A IA não está disponível neste aparelho.') + '</p>';
   if (S.diario.length) h += '<section class="sec"><h2>Últimas páginas</h2>' + S.diario.slice(0, 5).map(x => '<article class="card"><b>' + esc(fmt(x.d, { day: 'numeric', month: 'short' })) + '</b><p>' + esc(x.texto) + '</p></article>').join('') + '</section>';
   return h + '</main>';
 }
@@ -2890,7 +2843,7 @@ function vGrupoTab() {
 function vArvore() {
   const n = S.arvore.reduce((a, p) => a + 1 + (p.filhos ? p.filhos.length : 0), 0);
   let h = ART.mani('mani m-sm row', 'joinha', 'Quem você convidou para a Palavra.') +
-    '<p class="lede">' + plural(n, 'pessoa anotada', 'pessoas anotadas') + '. Cada nome é um fruto, não uma meta de marketing. Nesta versão a árvore fica neste aparelho.</p><ul class="arvore"><li><b>' + esc(S.nome || 'Você') + '</b>';
+    '<p class="lede">' + plural(n, 'pessoa anotada', 'pessoas anotadas') + '. Cada nome é um fruto, não uma meta de marketing.</p><ul class="arvore"><li><b>' + esc(S.nome || 'Você') + '</b>';
   h += S.arvore.length ? '<ul>' + S.arvore.map(p => '<li><b>' + esc(p.nome) + '</b>' + (p.filhos.length ? '<ul>' + p.filhos.map(f => '<li>' + esc(f.nome) + '</li>').join('') + '</ul>' : '') + '</li>').join('') + '</ul>' : '<p class="muted">Você ainda não anotou um convite.</p>';
   h += '</li></ul><form class="form card" data-f="convite"><label>Nome de quem você convidou<input id="cv-nome" maxlength="40" placeholder="Ex.: Ana"></label><label>Convidado por alguém que você trouxe?<select id="cv-pai"><option value="">Por mim</option>' +
     S.arvore.map((p, i) => '<option value="' + i + '">' + esc(p.nome) + '</option>').join('') + '</select></label><button class="btn" type="submit">Anotar convite</button></form>';
@@ -2905,7 +2858,7 @@ function vLigaBody() {
     if (i === 8 && S.league.div > 0) h += '<li class="zone down">Zona de rebaixamento</li>';
     h += '<li class="lr' + (r.me ? ' me' : '') + '"><span class="pos tnum">' + (i + 1) + '</span><span class="av' + (r.me ? ' me' : '') + '">' + inicial(r.nome) + '</span><span class="nm">' + esc(r.nome) + '</span><b class="tnum">' + r.xp + ' XP</b></li>';
   });
-  return h + '</ol><p class="fine center-t">Participantes de exemplo nesta versão de teste.</p>';
+  return h + '</ol>';
 }
 function vGrupoBody() {
   const g = S.group;
@@ -2913,13 +2866,14 @@ function vGrupoBody() {
   g.feed.forEach(normPost);
   const d = desafio(g.desafio) || DESAFIOS[0], dia = Math.min(d.dias, Math.max(1, diff(g.start, todayK()) + 1)), meus = Math.max(0, S.chapters - g.chapAtStart);
   const convite = 'Entre no meu grupo "' + g.nome + '" no Manna para o desafio ' + d.nome + '. Código: ' + g.code;
-  const fezHoje = g.feed.some(p => p.me && p.d === todayK()) || studiedToday();
+  const fezHoje = g.feed.some(p => p.me && p.d === todayK() && p.checkin);
   const leram = membrosHoje();
   /* Desafio em destaque */
   let h = '<section class="g-hero"><div class="g-top"><div><b>' + esc(d.nome) + '</b><small>Dia ' + dia + ' de ' + d.dias + ' · faltam ' + plural(d.dias - dia, 'dia', 'dias') + '</small></div><span class="g-pct tnum">' + Math.min(100, Math.round(meus / d.caps * 100)) + '%</span></div>' +
     '<span class="line on-dark"><i style="width:' + Math.min(100, meus / d.caps * 100) + '%"></i></span><small class="g-meta tnum">Você leu ' + meus + ' de ' + d.caps + ' capítulos</small>' +
-    '<div class="g-hoje"><span class="g-avs">' + leram.map(m => '<span class="av sm' + (m.me ? ' me' : '') + '" title="' + esc(m.nome) + '">' + inicial(m.nome) + '</span>').join('') + '</span><small>' + (leram.length ? plural(leram.length, 'irmão já leu hoje', 'irmãos já leram hoje') : 'Ninguém leu hoje ainda') + '</small></div>' +
-    '<button class="btn" data-a="sheet" data-s="checkin">' + (fezHoje ? 'Fazer outro check-in' : 'Fazer check-in de hoje') + '</button></section>';
+    '<div class="g-hoje"><span class="g-avs">' + leram.map(m => '<span class="av sm' + (m.me ? ' me' : '') + '" title="' + esc(m.nome) + '">' + inicial(m.nome) + '</span>').join('') + '</span><small>' + (leram.length ? 'Você já leu hoje' : 'Ninguém leu hoje ainda') + '</small></div>' +
+    '<button class="btn" data-a="sheet" data-s="checkin">' + (fezHoje ? 'Fazer outro check-in' : 'Fazer check-in de hoje') + '</button></section>' +
+    '<section class="card"><h3>Convide pelo WhatsApp</h3><p class="muted">Código do grupo: <b class="code">' + esc(g.code) + '</b></p><div class="row"><a class="btn" href="https://wa.me/?text=' + encodeURIComponent(convite) + '" target="_blank" rel="noopener noreferrer">Convidar pelo WhatsApp<span class="sr-only"> (abre outra página)</span></a><button class="btn sec" data-a="copy" data-t="' + esc(g.code) + '">Copiar código</button></div></section>';
   /* Abas internas */
   const salas = [['oracao', 'Oração'], ['gratidao', 'Gratidão'], ['discussao', 'Discussão'], ['pergunta', 'Pergunta'], ['ranking', 'Ranking'], ['membros', 'Membros']];
   const sub = salas.some(x => x[0] === ui.gSub) ? ui.gSub : 'oracao';
@@ -2949,7 +2903,7 @@ function vGrupoBody() {
     });
     h += '</ul>';
   }
-  return h + '<p class="fine center-t">Nesta versão de teste o grupo fica neste aparelho, com irmãos de exemplo.</p>';
+  return h;
 }
 function vCheckinSheet() {
   return '<h2>Check-in de hoje</h2><p class="muted">Conte para o grupo o que você leu. A foto é opcional: a Bíblia aberta, o caderno, o lugar onde você leu.</p>' +
@@ -3000,14 +2954,13 @@ function vPerfil() {
   h += '</ul></section>';
   h += '<section class="share"><div class="share-top">' + ART.logo('logo sm') + '<span class="brand sm">manna</span></div><h2>Minha semana</h2><div class="share-n"><div><b class="tnum">' + st.count + '</b><span>dias de ofensiva</span></div><div><b class="tnum">' + weekChaps() + '</b><span>capítulos</span></div><div><b class="tnum">' + weekXPFrom(weekStart()) + '</b><span>XP</span></div></div><p>Sua porção diária da Palavra</p></section>';
   h += '<button class="btn sec" data-a="copy" data-t="' + esc(resumo) + '">Copiar resumo para o Status</button>';
-  h += '<section class="sec"><h2>Ajustes</h2><form class="form card" data-f="ajustes"><label>Seu nome<input id="p-nome" maxlength="30" value="' + esc(S.nome) + '"></label><div class="two"><label>Meta diária<select id="p-goal">' + [[20, '20 XP · leve'], [30, '30 XP · firme'], [50, '50 XP · intenso']].map(([g, n]) => '<option value="' + g + '"' + (S.goal === g ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label><label>Lembrete<select id="p-hor">' + ['6h', '7h', '12h', '19h', '21h'].map(x => '<option' + (S.quiz.horario === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label></div><label class="check"><input type="checkbox" id="p-som"' + (S.sound ? ' checked' : '') + '> Sons do app</label><p class="fine">Na versão de teste não enviamos notificações.</p><button class="btn sec" type="submit">Salvar ajustes</button></form></section>';
-  h += '<section class="card"><h3>Manna Plus</h3><p>' + (plusAtivo() ? 'Teste ligado até ' + fmt(S.plusAte) + '. Nada é cobrado nesta versão.' : 'Você está no grátis. A Bíblia, o devocional de hoje e o grupo ficam livres.') + '</p><button class="btn sec" data-a="sheet" data-s="plus">Ver o Manna Plus</button></section>';
-  h += '<section class="card"><h3>Permissão da IA</h3><p class="muted">' + (S.iaPermitida ? 'A IA pode ajudar, com ' + MANNA.iaGratisPorDia + ' perguntas grátis por dia. No Plus, sem esse limite.' : 'A IA está desligada. O app segue com os textos prontos.') + '</p><button class="btn sec" data-a="revogarIa">' + (S.iaPermitida ? 'Revogar permissão da IA' : 'Permitir a IA de novo') + '</button></section>';
-  h += '<section class="card"><h3>Suporte</h3>' + botaoZap() + '</section>';
+  h += '<section class="sec"><h2>Ajustes</h2><form class="form card" data-f="ajustes"><label>Seu nome<input id="p-nome" maxlength="30" value="' + esc(S.nome) + '"></label><div class="two"><label>Meta diária<select id="p-goal">' + [[20, '20 XP · leve'], [30, '30 XP · firme'], [50, '50 XP · intenso']].map(([g, n]) => '<option value="' + g + '"' + (S.goal === g ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label><label>Lembrete<select id="p-hor">' + ['6h', '7h', '12h', '19h', '21h'].map(x => '<option' + (S.quiz.horario === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label></div><label class="check"><input type="checkbox" id="p-som"' + (S.sound ? ' checked' : '') + '> Sons do app</label><button class="btn sec" type="submit">Salvar ajustes</button></form></section>';
+  h += '<section class="card"><h3>Manna Plus</h3><p>' + (plusAtivo() ? 'Teste ligado até ' + fmt(S.plusAte) + '.' : 'Você está no grátis. A Bíblia, o devocional de hoje e o grupo ficam livres.') + '</p><button class="btn sec" data-a="sheet" data-s="plus">Ver o Manna Plus</button></section>';
+  if (SAMPLE) h += '<section class="card"><h3>Permissão da IA</h3><p class="muted">' + (S.iaPermitida ? 'A IA pode ajudar, com ' + MANNA.iaGratisPorDia + ' perguntas grátis por dia. No Plus, sem esse limite.' : 'A IA está desligada. O app segue com os textos prontos.') + '</p><button class="btn sec" data-a="revogarIa">' + (S.iaPermitida ? 'Revogar permissão da IA' : 'Permitir a IA de novo') + '</button></section>';
+  if (botaoZap()) h += '<section class="card"><h3>Suporte</h3>' + botaoZap() + '</section>';
   h += '<section class="card"><h3>Roupas do Mani</h3><p class="muted">Temas e roupas novas são do Manna Plus.</p><button class="btn sec" data-a="roupas">Ver roupas' + (plusAtivo() ? '' : ' ' + icon('cadeado', 'ic sm')) + '</button></section>';
-  h += '<section class="card test"><h3>Ferramentas de teste</h3><p class="muted">Data simulada: ' + fmt(todayK(), { weekday: 'long', day: 'numeric', month: 'long' }) + '</p><div class="row"><button class="btn sec" data-a="nextDay">Avançar um dia</button><button class="btn sec" data-a="giveGrains">+100 grãos</button><button class="btn sec" data-a="redoQuiz">Refazer o quiz</button></div>' +
-    (ui.confirmReset ? '<div class="row"><button class="btn badbtn" data-a="reset">Apagar tudo</button><button class="btn ghost" data-a="cancelReset">Cancelar</button></div>' : '<button class="link danger" data-a="askReset">Apagar meus dados deste aparelho</button>') + '</section>';
-  h += '<section class="card"><h3>Sobre esta versão</h3><p class="muted">Versão de teste: nada é cobrado, e a liga e o grupo usam participantes de exemplo. Bíblia Livre (BLIVRE), © Diego Santos, Mario Sérgio e Marco Teles, licença Creative Commons Atribuição 3.0 Brasil.</p></section>';
+  h += '<section class="card">' + (ui.confirmReset ? '<div class="row"><button class="btn badbtn" data-a="reset">Apagar tudo</button><button class="btn ghost" data-a="cancelReset">Cancelar</button></div>' : '<button class="link danger" data-a="askReset">Apagar meus dados deste aparelho</button>') + '</section>';
+  h += '<section class="card"><h3>Sobre o Manna</h3><p class="muted">Bíblia Livre (BLIVRE), © Diego Santos, Mario Sérgio e Marco Teles, licença Creative Commons Atribuição 3.0 Brasil.</p></section>';
   return h + '</main>';
 }
 
@@ -3043,9 +2996,9 @@ function vSheet() {
   else if (s === 'licao') {
     const t = trilha(curTrail()), i = ui.sheetI, l = t.licoes[i], feita = i < doneCount(t.id), ctx = l.ctx || (S.gen[l.ref] && S.gen[l.ref].contexto) || '';
     h += '<p class="muted">' + (t.tipo === 'Plano' ? 'Leitura ' : 'Lição ') + (i + 1) + ' de ' + t.licoes.length + (feita ? ' · concluída' : '') + '</p><h2 id="sheet-title">' + esc(l.titulo) + '</h2>' + (l.titulo !== l.ref ? '<p class="ref">' + esc(l.ref) + '</p>' : '') + (ctx ? '<p>' + esc(ctx) + '</p>' : '') +
-      '<button class="btn" data-a="sheetStart" data-i="' + i + '" data-r="' + (feita ? 1 : 0) + '">' + (feita ? 'Revisar · +5 XP' : 'Colher a porção · +15 XP') + '</button>';
+      '<button class="btn" data-a="sheetStart" data-i="' + i + '" data-r="' + (feita ? 1 : 0) + '">' + (feita ? 'Revisar · +5 XP' : 'Ler a porção · +20 XP') + '</button>';
   } else if (s === 'ofensiva') {
-    h += '<div class="center-col"><div class="big-streak sm">' + ART.grao('grao huge') + '<b class="tnum">' + S.streak.count + '</b></div><h2 id="sheet-title">' + plural(S.streak.count, 'dia', 'dias') + ' de ofensiva</h2><p class="muted">' + (studiedToday() ? 'Você já colheu a porção de hoje.' : 'Faça uma lição hoje para manter a ofensiva.') + '</p>' + weekRow() + '<p class="fine">Recorde: ' + plural(S.streak.best, 'dia', 'dias') + ' · protetores: ' + S.protetores + '</p></div>';
+    h += '<div class="center-col"><div class="big-streak sm">' + ART.grao('grao huge') + '<b class="tnum">' + S.streak.count + '</b></div><h2 id="sheet-title">' + plural(S.streak.count, 'dia', 'dias') + ' de ofensiva</h2><p class="muted">' + (studiedToday() ? 'Você já leu a porção de hoje.' : 'Leia a porção de hoje para manter a ofensiva.') + '</p>' + weekRow() + '<p class="fine">Recorde: ' + plural(S.streak.best, 'dia', 'dias') + ' · protetores: ' + S.protetores + '</p></div>';
   }
   return h + '<button class="btn sec" data-a="closeSheet">Fechar</button></div>';
 }
@@ -3106,7 +3059,7 @@ function vLogin() {
   return '<main class="login"><p class="brand">manna</p><p class="heb" id="heb" dir="rtl" lang="he"></p><p class="trad">No princípio criou Deus os céus e a terra.</p><p class="fine">Gênesis 1:1 · Bíblia Livre</p><button class="btn" data-a="abrirLogin">Entrar</button></main>';
 }
 function vLoginSheet() {
-  let h = '<h2 id="sheet-title">Entrar</h2><p class="fine">Google, Apple e e-mail ficam simulados até existir um servidor. Depois de entrar, o app não trava.</p><button class="btn" data-a="entrar" data-p="google">Continuar com Google</button><button class="btn sec" data-a="entrar" data-p="apple">Continuar com Apple</button>';
+  let h = '<h2 id="sheet-title">Entrar</h2><p class="fine">Entre para guardar o seu progresso neste aparelho.</p><button class="btn" data-a="entrar" data-p="google">Continuar com Google</button><button class="btn sec" data-a="entrar" data-p="apple">Continuar com Apple</button>';
   h += ui.emailAberto ? '<form class="form" data-f="loginEmail"><label>E-mail<input id="login-email" type="email" maxlength="80" autocomplete="username" placeholder="voce@email.com"></label><button class="btn" type="submit">Continuar com e-mail</button></form>' : '<button class="btn sec" data-a="entrar" data-p="email">Continuar com e-mail</button>';
   return h + '<button class="btn ghost" data-a="entrar" data-p="aparelho">Continuar neste aparelho</button>';
 }
@@ -3179,33 +3132,23 @@ const A = {
     if (!['google', 'apple', 'aparelho'].includes(p)) return;
     S.conta = p; ui.sheet = null; save(); window.scrollTo(0, 0); render();
   },
-  pedirAviso() {
-    S.hora = S.quiz.horario || S.hora || '7h';
-    S.quiz.horario = S.hora;
-    const seguir = estado => { S.aviso = estado; S.step++; save(); window.scrollTo(0, 0); render(); };
-    if (typeof Notification === 'function' && Notification.requestPermission) Notification.requestPermission().then(seguir, () => seguir('negado'));
-    else seguir('simulado');
-  },
-  pularAviso() { S.aviso = 'nao'; S.hora = S.quiz.horario || '7h'; go(() => { S.step++; }); window.scrollTo(0, 0); },
-  querWidget() { S.widget = true; go(() => { S.step++; }); window.scrollTo(0, 0); },
-  pularWidget() { S.widget = false; go(() => { S.step++; }); window.scrollTo(0, 0); },
   back() { go(() => { S.step = Math.max(0, S.step - 1); }); },
   answer(el) {
     const k = el.dataset.k; let v = el.dataset.v;
-    if (k === 'minutos') { v = Number(v); S.goal = goalFor(v); }
     S.quiz[k] = v;
     if (k === 'denom') { const d = DENOMINACOES.find(x => x[0] === v); S.quiz.tradicao = d ? d[1] : null; }
     save(); render(); setTimeout(() => A.next(), 220);
   },
   pickTrail(el) {
     const id = el.dataset.id, a = S.quiz.trilhas, i = a.indexOf(id);
+    if (i === -1 && !S.onboarded && eRecursoPlus(id) && !plusAtivo()) { toast('Este plano fica para depois. No começo, escolha uma trilha grátis.'); return; }
     if (i === -1 && barraPlano(id)) return;
     if (i > -1) a.splice(i, 1); else if (a.length < MAX_METAS) a.push(id); else toast('Você já tem ' + MAX_METAS + ' metas.');
     save(); keep();
   },
   plan(el) { ui.plusPlano = el.dataset.id; S.plusPlano = el.dataset.id; save(); keep(); },
-  trial() { iniciarTeste(ui.plusPlano || S.plusPlano || 'anual'); ui.sheet = null; toast('Teste de 7 dias ligado. Nada é cobrado nesta versão.'); render(); },
-  finish() { go(() => { S.onboarded = true; ui.tab = 'jornada'; }); window.scrollTo(0, 0); },
+  trial() { iniciarTeste(ui.plusPlano || S.plusPlano || 'anual'); ui.sheet = null; toast('Teste de 7 dias ligado.'); render(); },
+  finish() { if (!S.quiz.trilhas.length) S.quiz.trilhas = trilhasDoOnboarding(); if (!S.quiz.versao) S.quiz.versao = 'BLIVRE'; if (!S.quiz.horario) S.quiz.horario = '7h'; S.hora = S.hora || '7h'; S.goal = S.goal || 20; go(() => { S.onboarded = true; ui.tab = 'jornada'; }); window.scrollTo(0, 0); },
   tab(el) { ui.tab = el.dataset.tab; ui.aiErr = ''; ui.confirmReset = false; window.scrollTo(0, 0); render(); },
   open(el) { openOv(el.dataset.ov, el.dataset.id); },
   close() { ui.ov = null; ui.geo = null; if (ui.draft) delete ui.draft['ig-lugar']; if (aiCtl) aiCtl.abort(); ui.busy = false; window.scrollTo(0, 0); render(); },
@@ -3262,7 +3205,7 @@ const A = {
     [a[i], a[j]] = [a[j], a[i]]; save(); keep();
   },
   objToggle(el) { S.objSel = S.objSel || []; const i = S.objSel.indexOf(el.dataset.id); if (i > -1) S.objSel.splice(i, 1); else S.objSel.push(el.dataset.id); ui.sug = null; save(); keep(); },
-  objNext() { if ($('obj')) S.objetivo = val('obj'); ui.sug = null; ui.sugInit = false; S.quiz.trilhas = []; save(); A.next(); },
+  objNext() { if ($('obj')) S.objetivo = val('obj'); ui.sug = null; ui.sugInit = false; S.quiz.trilhas = trilhasDoOnboarding(); S.cur = S.quiz.trilhas[0]; save(); A.next(); },
   sugIA() { sugerirIA(); },
   async genTema(el) {
     const tema = el.dataset.t; if (!prepararIa('Escolha uma trilha pronta.')) return;
@@ -3344,7 +3287,7 @@ const A = {
     if (!S.iaPermitida && aiCtl) aiCtl.abort();
     save(); toast(S.iaPermitida ? 'IA permitida de novo.' : 'Permissão da IA revogada.'); keep();
   },
-  zapFalta() { toast('O número do WhatsApp ainda não foi definido.'); },
+  zapFalta() { toast('O WhatsApp de suporte ainda não está disponível.'); },
   roupas() { if (plusAtivo()) toast('As roupas do Mani ainda vão chegar.'); else travaPlus('Roupas e temas do Mani fazem parte do Manna Plus.'); },
   toggleMapa() { ui.mapa = !ui.mapa; keep(); },
   geoIgreja() {
@@ -3377,7 +3320,7 @@ const A = {
     render();
     if (!andar) window.scrollTo(0, 0);
   },
-  lessonExit() { const L = ui.L; if (L.i === 0 && !L.lido) return A.closeLesson(); L.prev = L.phase; L.phase = 'sair'; renderLesson(); },
+  lessonExit() { const L = ui.L; if (L.i === 0) return A.closeLesson(); L.prev = L.phase; L.phase = 'sair'; renderLesson(); },
   lessonStay() { ui.L.phase = ui.L.prev || 'steps'; renderLesson(); },
   lessonQuit() { if (aiCtl) aiCtl.abort(); A.closeLesson(); },
   /* Domingo */
@@ -3435,8 +3378,7 @@ const A = {
 function lessonNext(semSom) {
   const L = ui.L, s = L.steps[L.i];
   if (!s) return;
-  if (s.k === 'leia' && !L.lido) return;
-  if ((s.k === 'cita' || s.k === 'devo') && !(L.checks && L.checks[s.k])) return;
+  if (s.k === 'leia') L.lido = true;
   if (!semSom) SND.passo();
   if (s.k === 'reflita') document.querySelectorAll('[id^="rf-"]').forEach(el => { respostas(L)[Number(el.id.slice(3))] = el.value; });
   L.i++;
@@ -3471,7 +3413,7 @@ const F = {
   },
   loginEmail() {
     const em = val('login-email').slice(0, 80);
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { toast('Digite um e-mail para simular a entrada.'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { toast('Digite um e-mail válido.'); return; }
     S.email = em; S.conta = 'email'; ui.sheet = null; ui.emailAberto = false; save(); window.scrollTo(0, 0); render();
   },
   convite() {
@@ -3564,13 +3506,13 @@ const F = {
   gentrar() {
     const code = val('g-code').toUpperCase(); if (code.length < 4) { toast('Digite o código do convite.'); return; }
     S.nome = val('g-eu') || S.nome; makeGroup('Célula Esperança', 'evangelhos30'); S.group.code = code;
-    S.onboarded = true; ui.tab = 'grupo'; ui.gTab = 'grupo'; ui.groupMode = null; save(); window.scrollTo(0, 0); render(); toast('Você entrou num grupo de exemplo.');
+    S.onboarded = true; ui.tab = 'grupo'; ui.gTab = 'grupo'; ui.groupMode = null; save(); window.scrollTo(0, 0); render(); toast('Você entrou no grupo.');
   },
   checkin() {
     const caps = Math.max(0, Math.min(50, parseInt(val('ck-caps'), 10) || 0)), ref = val('ck-ref'), txt = val('ck-txt');
     if (!caps && !txt && !ui.ckFoto) { toast('Informe os capítulos, escreva algo ou envie uma foto.'); return; }
     if (caps) { study(caps); addXP(10 * caps); }
-    postFeed(txt || (caps ? 'Li ' + plural(caps, 'capítulo', 'capítulos') + ' hoje.' : ''), ref, { caps, foto: ui.ckFoto || '' });
+    postFeed(txt || (caps ? 'Li ' + plural(caps, 'capítulo', 'capítulos') + ' hoje.' : ''), ref, { caps, foto: ui.ckFoto || '', checkin: true });
     ui.ckFoto = null; ui.sheet = null; ui.gSub = 'feed'; if (ui.draft) ['ck-txt', 'ck-caps', 'ck-ref'].forEach(k => delete ui.draft[k]);
     SND.check();
     toast(caps ? 'Check-in postado. Ofensiva: ' + plural(S.streak.count, 'dia', 'dias') + '.' : 'Check-in postado.'); save(); keep();
@@ -3580,7 +3522,7 @@ const F = {
     S.group.feed.find(x => x.id === form.dataset.id).comments.push({ who: S.nome || 'Você', text: t }); ui.cmt = null; save(); keep();
   },
   ajustes() {
-    S.nome = val('p-nome'); S.goal = Number(val('p-goal')) || 30; S.quiz.horario = val('p-hor'); S.sound = !!($('p-som') && $('p-som').checked);
+    S.nome = val('p-nome'); S.goal = Number(val('p-goal')) || 20; S.quiz.horario = val('p-hor'); S.sound = !!($('p-som') && $('p-som').checked);
     save(); toast('Ajustes salvos.'); keep();
   },
 };
@@ -3651,13 +3593,6 @@ document.addEventListener('change', e => {
       ui.draft = ui.draft || {}; ui.draft['c-trans'] = txt; toast('Transcrição carregada: ' + txt.split(/\s+/).length + ' palavras.'); keep();
     };
     r.readAsText(f);
-  }
-  if (e.target.id === 'l-lido' && ui.L) { if (e.target.checked) SND.lido(); ui.L.lido = e.target.checked; const b = document.querySelector('.lfoot .btn'); if (b) b.disabled = !ui.L.lido; }
-  if (e.target.dataset && e.target.dataset.passo && ui.L) {
-    ui.L.checks = ui.L.checks || {};
-    ui.L.checks[e.target.dataset.passo] = e.target.checked;
-    const b = document.querySelector('.lfoot .btn[data-a="next"]');
-    if (b) b.disabled = !e.target.checked;
   }
 });
 

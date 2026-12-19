@@ -63,9 +63,9 @@ function boot(saved) {
   for (const f of files) vm.runInContext(fs.readFileSync(path.join(root, 'src', f), 'utf8'), context, { filename: f });
   vm.runInContext(`globalThis.T = {
     parseRef, safeHref, weekStart, addDays, todayK, makeGroup, finishLesson, ranking,
-    vBiblia, vJornada, vDomingo, vDuvidas, vGrupoTab, vPerfil, vLoja, vHinario, vCulto, vEbd, vOnboarding, vLessonScreen, vPlus, vLeituraFocada, vIgreja, vQuizSug,
-    MANNA, plusAtivo, iniciarTeste, gastarIa, eRecursoPlus, salaDe, DEV_STEPS,
-    perfilIgreja, termosBuscaIgreja, igrejasCompativeis, urlMapaIgreja, BASE_IGREJAS, pontuarIgreja,
+    vBiblia, vJornada, vDomingo, vDuvidas, vGrupoTab, vPerfil, vLoja, vHinario, vCulto, vEbd, vOnboarding, vLessonScreen, vPlus, vLeituraFocada, vIgreja, vLoginSheet,
+    MANNA, plusAtivo, iniciarTeste, gastarIa, eRecursoPlus, salaDe, DEV_STEPS, ensureQuests, questDef,
+    perfilIgreja, termosBuscaIgreja, igrejasCompativeis, urlMapaIgreja, BASE_IGREJAS, pontuarIgreja, sugerirLocal, trilhasDoOnboarding,
     livro: i => LIVROS[i][0],
     get S() { return S; },
     get ui() { return ui; },
@@ -94,6 +94,7 @@ app.S.quiz.trilhas = ['joao'];
 app.S.cur = 'joao';
 app.makeGroup('Célula', 'evangelhos30');
 app.S.group.start = app.todayK();
+ok('grupo novo começa só com o criador', app.S.group.feed.length === 0 && app.ranking().length === 1 && app.ranking()[0].me);
 app.S.reflex = { 'joao:0': ['isto fica só comigo e não pode ir ao grupo'] };
 app.ui.L = {
   id: 'joao', idx: 0, review: false, steps: [{ k: 'hoje', n: 'Para hoje' }], i: 4,
@@ -105,8 +106,7 @@ app.finishLesson();
 const post = app.S.group.feed[0];
 ok('reflexão não vai no texto do grupo', post.text.indexOf('isto fica só comigo') === -1);
 ok('o grupo recebe só o recado da porção', post.text.indexOf('O Verbo') !== -1);
-const debora = app.ranking().find(r => r.nome === 'Débora');
-eq('no dia 1 Débora fica na base, sem somar a semana', debora.caps, 6);
+ok('porção marca o capítulo na Bíblia', app.S.lidos['42:1'] === app.todayK());
 
 const ruim = {
   v: 2, onboarded: true, nome: 'Ana',
@@ -158,7 +158,7 @@ const semPaywall = html => ['R$ 89,90', 'R$ 9,90', 'R$ 149,90', 'R$ 7,49', 'Come
 let onbLimpo = true;
 for (let i = 0; i < 16; i++) { preco.S.step = i; if (!semPaywall(preco.vOnboarding())) onbLimpo = false; }
 ok('onboarding sem paywall obrigatório', onbLimpo);
-ok('tela Plus usa placeholder', preco.vPlus().indexOf('R$ --') !== -1 && semPaywall(preco.vPlus()));
+ok('tela Plus sem preço inventado', preco.vPlus().indexOf('R$ --') === -1 && preco.vPlus().indexOf('Começar teste') !== -1 && semPaywall(preco.vPlus()));
 preco.ui.L = {
   id: 'joao', idx: 0, review: false, steps: preco.DEV_STEPS, i: 0, phase: 'steps', t0: Date.now(),
   lido: false, orou: false, checks: {}, vs: [{ b: 42, c: 1, v: 1, t: 'No princípio era o Verbo' }],
@@ -180,8 +180,8 @@ const antigo = boot({
   trialStart: '2026-11-20', plano: 'anual',
   group: { nome: 'Casa', start: '2026-11-16', chapAtStart: 0, feed: [{ id: 'p1', who: 'Ana', d: '2026-11-16', text: 'leitura antiga' }] },
 });
-ok('dados antigos continuam', antigo.S.nome === 'Ana' && antigo.S.progress.joao === 3 && antigo.S.streak.count === 9 && antigo.S.group.feed.length === 1);
-ok('teste antigo ainda no prazo vira Plus', antigo.plusAtivo());
+ok('dados antigos continuam', antigo.S.nome === 'Ana' && antigo.S.progress.joao === 3 && antigo.S.streak.best === 12 && antigo.S.group.feed.length === 1);
+ok('teste antigo vencido não trava e não fica Plus', !antigo.plusAtivo() && antigo.S.onboarded);
 ok('perfil antigo não trava o app', antigo.S.onboarded && semPaywall(antigo.vPerfil()) && semPaywall(antigo.vJornada()));
 const vencido = boot({ v: 2, onboarded: true, nome: 'Bia', trialStart: '2020-01-01', streak: { count: 2, last: '2026-11-25', best: 2 } });
 ok('teste vencido não trava', vencido.S.onboarded && !vencido.plusAtivo() && semPaywall(vencido.vPerfil()));
@@ -213,8 +213,60 @@ livre.S.objSel = ['biblia'];
 livre.S.objetivo = 'Ler a Bíblia toda';
 livre.ui.sug = null;
 livre.ui.sugInit = false;
-livre.vQuizSug(6);
+livre.S.quiz.trilhas = livre.trilhasDoOnboarding();
 ok('onboarding grátis não coloca plano longo sozinho', livre.S.quiz.trilhas.length > 0 && !livre.S.quiz.trilhas.some(id => livre.eRecursoPlus(id)));
+
+const ux = boot(null);
+ux.S.offset = Math.round((new Date(2026, 11, 19, 15, 0, 0).getTime() - Date.now()) / 86400000);
+ux.S.quests = null;
+ux.ensureQuests();
+ok('desafios do dia 19/12 têm meta numérica', ux.S.quests.list.every(q => Number.isFinite(q.n) && q.n > 0 && ux.questDef(q.id)));
+ux.S.onboarded = true;
+ux.S.quiz.trilhas = ['salmos'];
+ux.S.cur = 'salmos';
+const hoje = ux.vJornada();
+ok('hoje sem undefined nem NaN nos desafios', hoje.indexOf('undefined') === -1 && hoje.indexOf('NaN') === -1);
+ok('botão principal diz ler a porção', hoje.indexOf('Ler a porção de hoje') !== -1 && hoje.indexOf('>Colher<') === -1);
+ok('meta diária padrão cabe numa porção', ux.S.goal <= 20);
+
+ux.ui.L = {
+  id: 'salmos', idx: 0, review: false, steps: ux.DEV_STEPS, i: 2, phase: 'steps', t0: Date.now(),
+  lido: true, orou: false, checks: {}, vs: [{ b: 18, c: 1, v: 1, t: 'Bem-aventurado' }],
+  dev: { tema: 'Os dois caminhos', verso: { ref: 'Salmos 1:1', t: 'Bem-aventurado' }, meditacao: ['Medite.'], perguntas: ['O que ficou?'], oracao: 'Amém.', hoje: 'Ore.', ia: false },
+};
+const passo3 = ux.vLessonScreen();
+ok('passo 3 avança com um toque, sem checkbox', passo3.indexOf('type="checkbox"') === -1 && passo3.indexOf('disabled') === -1);
+ok('IA indisponível não deixa botão mudo', passo3.indexOf('Aprofundar com a IA') === -1 || passo3.indexOf('não está disponível') !== -1);
+
+const perfilHtml = ux.vPerfil();
+ok('perfil sem ferramentas de teste', perfilHtml.indexOf('Avançar um dia') === -1 && perfilHtml.indexOf('+100 grãos') === -1 && perfilHtml.indexOf('Refazer o quiz') === -1);
+ok('perfil sem revogar IA se ela nunca existiu aqui', perfilHtml.indexOf('Revogar permissão da IA') === -1);
+const textosDev = ['servidor', 'simulad', 'próxima versão', 'O preço ainda não foi definido', 'ainda vai ser definido', 'versão de teste', 'Ferramentas de teste'];
+const loginHtml = ux.vLoginSheet() + ux.vPlus() + perfilHtml + ux.vOnboarding();
+ok('sem texto de desenvolvedor nas telas públicas', textosDev.every(t => loginHtml.toLowerCase().indexOf(t.toLowerCase()) === -1));
+
+let onbTelas = 0, onbPay = false, viuCatolica = false, viuNunca = false;
+const vistos = {};
+for (let i = 0; i < 12; i++) {
+  ux.S.step = i;
+  const html = ux.vOnboarding();
+  const chave = html.indexOf('Montar meu plano') !== -1 ? 'hero' : html.indexOf('Qual é a sua igreja') !== -1 ? 'denom' : html.indexOf('leitura bíblica') !== -1 ? 'leitura' : html.indexOf('objetivo para este ano') !== -1 || html.indexOf('viver com a Bíblia') !== -1 ? 'obj' : html.indexOf('Qual é o seu nome') !== -1 ? 'nome' : html.indexOf('Começar meu plano') !== -1 ? 'plano' : '';
+  if (chave && !vistos[chave]) { vistos[chave] = 1; onbTelas++; }
+  if (html.indexOf('Manna Plus') !== -1 || html.indexOf('Começar teste') !== -1) onbPay = true;
+  if (html.indexOf('Católica') !== -1) viuCatolica = true;
+  if (html.indexOf('Nunca li') !== -1) viuNunca = true;
+}
+ok('onboarding curto, perto de 6 telas', onbTelas === 6);
+ok('onboarding sem paywall', !onbPay);
+ok('onboarding tem Católica e Nunca li', viuCatolica && viuNunca);
+
+ux.S.objSel = ['nt'];
+ux.S.objetivo = 'Ler o Novo Testamento';
+const sugNt = ux.sugerirLocal(ux.S.objetivo, ux.S.objSel);
+ok('meta Novo Testamento sugere trilha grátis', sugNt.length > 0 && !sugNt.some(id => ux.eRecursoPlus(id)));
+
+ux.S.quiz.denom = 'Católica';
+ok('busca de igreja usa Católica', ux.termosBuscaIgreja(ux.perfilIgreja()).indexOf('Católica') !== -1);
 
 if (failed) { console.error(failed, 'falha(s)'); process.exit(1); }
 console.log('tudo certo');

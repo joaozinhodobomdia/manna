@@ -1,49 +1,23 @@
 /* Manna: telas, render e ações. */
 
-/* ---------- Onboarding ---------- */
+/* ---------- Onboarding: boas-vindas, igreja, leitura, objetivo, nome, plano ---------- */
 const QUIZ = [
   { k: 'denom', t: 'Qual é a sua igreja ou denominação?', sub: 'Nas dúvidas, a visão da sua tradição aparece primeiro.', fala: '', opts: DENOMINACOES.map(d => d[0]) },
-  { k: 'convertido', t: 'Há quanto tempo você é convertido?', fala: 'Há quanto tempo você caminha com Jesus?', opts: ['Menos de 1 ano', 'De 1 a 5 anos', 'De 5 a 15 anos', 'Mais de 15 anos', 'Ainda estou conhecendo'] },
-  { k: 'leitura', t: 'Como está sua leitura bíblica hoje?', fala: 'Sem julgamento: como está sua leitura da Bíblia?', opts: ['Leio todo dia', 'Leio às vezes', 'Parei de ler'] },
-  { k: 'minutos', t: 'Quanto tempo você tem por dia?', fala: 'Quanto tempo por dia você quer separar?', opts: [[5, '5 minutos · leve'], [10, '10 minutos · firme'], [20, '20 minutos · intenso']] },
+  { k: 'leitura', t: 'Como está sua leitura bíblica hoje?', fala: 'Sem julgamento: como está sua leitura da Bíblia?', opts: ['Leio todo dia', 'Leio às vezes', 'Parei de ler', 'Nunca li a Bíblia'] },
   { k: 'objetivo', t: 'Qual é o seu objetivo para este ano?' },
-  { k: 'sugestoes', t: 'Sugestões para o seu objetivo' },
-  { k: 'celula', t: 'Você participa de célula ou EBD?', fala: 'Você participa de célula ou de EBD?', opts: ['Célula', 'EBD', 'Os dois', 'Nenhum dos dois'] },
-  { k: 'versao', t: 'Qual versão da Bíblia você usa?', sub: 'O Manna já vem com a Bíblia Livre completa para ler aqui. Se na igreja você usa outra, pode acompanhar nela também.', fala: 'Qual versão da Bíblia você usa? O Manna já vem com a Bíblia Livre completa para ler aqui. Se na igreja você usa outra, dá para acompanhar nela também.', opts: [
-    { v: 'BLIVRE', l: 'Bíblia Livre', tag: 'Já vem no app', d: 'Tradução brasileira de 2018, feita a partir do hebraico e do grego. Você lê o texto completo aqui no Manna, sem precisar abrir outra Bíblia.' },
-    { v: 'ARA', l: 'Almeida Revista e Atualizada (ARA)', d: 'Linguagem formal e muito fiel ao original. Comum em igrejas batistas, presbiterianas e adventistas.' },
-    { v: 'ARC', l: 'Almeida Revista e Corrigida (ARC)', d: 'A mais tradicional, com português clássico ("vós", "porventura"). Muito usada nas Assembleias de Deus.' },
-    { v: 'ACF', l: 'Almeida Corrigida Fiel (ACF)', d: 'Almeida tradicional baseada no Textus Receptus. Preferida por quem valoriza esse texto grego.' },
-    { v: 'NAA', l: 'Nova Almeida Atualizada (NAA)', d: 'Revisão de 2017 da Almeida: mantém a precisão da ARA com um português mais fluente.' },
-    { v: 'NVI', l: 'Nova Versão Internacional (NVI)', d: 'Português atual e claro, equilibrando fidelidade e facilidade de leitura.' },
-    { v: 'NTLH', l: 'Nova Tradução na Linguagem de Hoje (NTLH)', d: 'Linguagem simples do dia a dia. Boa para quem está começando ou lê com crianças.' },
-    { v: 'Outra ou não sei', l: 'Outra ou não sei', d: 'Sem problema. Você lê na Bíblia Livre do app.' },
-  ] },
-  { k: 'horario', t: 'Qual horário você prefere para o lembrete?', fala: 'Que horas eu te lembro da sua porção?', opts: ['6h', '7h', '12h', '19h', '21h'] },
 ];
-const goalFor = m => ({ 5: 20, 10: 30, 20: 50 }[m] || 30);
-
 function vOnboarding() {
   const s = S.step;
-  if (s === 0) return '<main class="onb-hero"><div class="onb-top">' + ART.logo('logo md') + '<span class="brand">manna</span></div><div class="onb-mid">' + ART.mani('mani m-hero', 'leitora', 'Oi! Eu sou Mani. Vamos colher sua porção de hoje?') +
+  if (s === 0) return '<main class="onb-hero"><div class="onb-top">' + ART.logo('logo md') + '<span class="brand">manna</span></div><div class="onb-mid">' + ART.mani('mani m-hero', 'leitora', 'Oi! Eu sou Mani. Vamos ler sua porção de hoje?') +
     '<h1>Sua porção diária da Palavra</h1><p>Lições curtas na Bíblia, a pregação do culto virando estudo e os irmãos da sua igreja junto com você.</p>' +
     '<button class="btn" data-a="next">Montar meu plano' + icon('voltar', 'ic flip') + '</button><p class="fine">Leva 1 minuto.</p></div></main>';
-  if (s >= 1 && s <= QUIZ.length) return QUIZ[s - 1].k === 'objetivo' ? vObjetivo(s) : QUIZ[s - 1].k === 'sugestoes' ? vQuizSug(s) : vQuiz(QUIZ[s - 1], s);
-  if (s === QUIZ.length + 1) return vResultado();
-  if (s === QUIZ.length + 2) return vNome();
-  if (s === QUIZ.length + 3) return vAviso();
-  if (s === QUIZ.length + 4) return vWidget();
-  return vConvite();
+  if (s >= 1 && s <= QUIZ.length) return QUIZ[s - 1].k === 'objetivo' ? vObjetivo(s) : vQuiz(QUIZ[s - 1], s);
+  if (s === QUIZ.length + 1) return vNome();
+  if (s === QUIZ.length + 2) return vResultado();
+  return vResultado();
 }
 function vNome() {
   return '<main class="screen">' + ART.mani('mani m-md row', 'leitora', 'Como posso te chamar?') + '<h1 class="h1">Qual é o seu nome?</h1><form class="form" data-f="onome"><label>Seu nome<input id="ob-nome" maxlength="30" value="' + esc(S.nome) + '" placeholder="Como você quer ser chamado"></label><button class="btn" type="submit">Continuar</button></form></main>';
-}
-function vAviso() {
-  const h = S.quiz.horario || S.hora || '7h';
-  return '<main class="screen">' + ART.mani('mani m-md row', 'leitora', 'Que horas eu te lembro?') + '<h1 class="h1">Lembrete às ' + esc(h) + '</h1><p class="lede">O horário padrão é 7h. O aviso de verdade, com o app fechado, chega quando houver servidor. Agora eu só guardo a sua escolha neste aparelho.</p><button class="btn" data-a="pedirAviso">Permitir aviso</button><button class="btn sec" data-a="pularAviso">Agora não</button></main>';
-}
-function vWidget() {
-  return '<main class="screen">' + ART.mani('mani m-md row', 'joinha', 'A ofensiva na tela de início.') + '<h1 class="h1">Quer o Manna na tela de início?</h1><p class="lede">No iPhone, toque em Compartilhar e depois em Adicionar à Tela de Início. O widget com a ofensiva, na tela bloqueada, fica para uma próxima versão.</p><button class="btn" data-a="querWidget">Quero o atalho</button><button class="btn sec" data-a="pularWidget">Agora não</button></main>';
 }
 function quizHead(s) {
   return '<div class="qhead"><button class="iconbtn" data-a="back" aria-label="Voltar">' + icon('voltar') + '</button><span class="tnum muted">' + s + ' de ' + QUIZ.length + '</span></div><div class="segs">' + QUIZ.map((_, i) => '<i class="' + (i + 1 < s ? 'on' : i + 1 === s ? 'now' : '') + '"></i>').join('') + '</div>';
@@ -63,18 +37,19 @@ function vQuiz(q, s) {
   return h + '</div></main>';
 }
 function vResultado() {
+  if (!S.quiz.trilhas.length) S.quiz.trilhas = trilhasDoOnboarding();
   const q = S.quiz, first = trilha(q.trilhas[0]);
   if (!first || !first.licoes.length) return '<main class="screen"><h1 class="h1">Escolha uma trilha</h1><p class="note">Volte um passo e marque pelo menos uma trilha para montar o plano.</p><button class="btn" data-a="back">Voltar</button></main>';
-  const des = (q.celula === 'Célula' || q.celula === 'Os dois') ? 'Chame sua célula para "Evangelhos em 30 dias".' : 'Faça 7 dias seguidos e ganhe a medalha Fiel.';
+  const des = 'Leia a porção de hoje e comece a sua sequência de 7 dias.';
   let h = '<main class="screen">' + ART.mani('mani m-md row', 'joinha', 'Pronto! Seu plano está montado.') + '<h1 class="h1">Seu plano para 2027</h1><p class="lede">Começa hoje, ' + fmt(todayK()) + '.</p>';
   h += '<section class="plan-path">';
   q.trilhas.forEach((id, i) => {
     const t = trilha(id);
     h += '<div class="pp"><span class="pp-n">' + (i + 1) + '</span><div><b>' + t.nome + '</b><small class="muted">' + plural(t.licoes.length, 'lição', 'lições') + ' · até ' + fmt(planEnd(id), { day: 'numeric', month: 'short', year: 'numeric' }) + '</small></div></div>';
   });
-  h += '</section><div class="stats3"><div><b class="tnum">' + goalFor(q.minutos) + '</b><span>XP por dia</span></div><div><b class="tnum">' + q.minutos + '</b><span>minutos</span></div><div><b>' + (q.horario || '7h') + '</b><span>lembrete</span></div></div>';
+  h += '</section><div class="stats3"><div><b class="tnum">' + (S.goal || 20) + '</b><span>XP por dia</span></div><div><b class="tnum">' + first.licoes.length + '</b><span>leituras</span></div><div><b>' + (q.horario || S.hora || '7h') + '</b><span>lembrete</span></div></div>';
   h += '<section class="card"><h3>Primeiro desafio</h3><p>' + des + '</p></section><section class="card"><h3>Sua primeira lição</h3><p><b>' + first.licoes[0].ref + '</b>: ' + first.licoes[0].titulo + '</p></section>';
-  return h + '<div class="sticky-cta"><button class="btn" data-a="next">Começar meu plano</button></div></main>';
+  return h + '<div class="sticky-cta"><button class="btn" data-a="finish">Começar meu plano</button></div></main>';
 }
 function planEnd(id) {
   let acc = 0; const rit = { 5: 5, 10: 6, 20: 7 }[S.quiz.minutos || 10] || 6;
@@ -92,12 +67,13 @@ function vPlus() {
   if (ui.plusMotivo) h += '<p>' + esc(ui.plusMotivo) + '</p>';
   h += '<ul class="perks"><li>' + icon('check', 'ic sm') + 'IA sem o limite diário</li><li>' + icon('check', 'ic sm') + 'Áudio caprichado, planos longos e cursos</li><li>' + icon('check', 'ic sm') + 'Comparar versões, anotações e exportar</li><li>' + icon('check', 'ic sm') + 'Plano Família e roupas do Mani</li></ul><div class="choices">';
   planos.forEach(([id, nome, preco, per]) => {
-    h += '<button type="button" class="choice plan' + (sel === id ? ' sel' : '') + '" data-a="plan" data-id="' + id + '" aria-pressed="' + (sel === id) + '"><span class="pl-l"><b>' + nome + '</b><small>Teste de ' + MANNA.trialDias + ' dias. Depois, ' + esc(preco) + ' ' + per + '.</small></span><span class="pl-p"><b class="tnum">' + esc(preco) + '</b></span></button>';
+    const temPreco = preco && preco !== 'R$ --';
+    h += '<button type="button" class="choice plan' + (sel === id ? ' sel' : '') + '" data-a="plan" data-id="' + id + '" aria-pressed="' + (sel === id) + '"><span class="pl-l"><b>' + nome + '</b><small>Teste de ' + MANNA.trialDias + ' dias' + (temPreco ? '. Depois, ' + esc(preco) + ' ' + per : '') + '.</small></span>' + (temPreco ? '<span class="pl-p"><b class="tnum">' + esc(preco) + '</b></span>' : '') + '</button>';
   });
   h += '</div>';
   h += plusAtivo()
-    ? '<p class="note">Teste ligado até ' + fmt(S.plusAte) + '. Nesta versão nada é cobrado.</p>'
-    : '<p class="note">O preço ainda não foi definido. Nesta versão nada é cobrado, e o teste fica só neste aparelho.</p><button class="btn" data-a="trial">Começar teste de ' + MANNA.trialDias + ' dias</button>';
+    ? '<p class="note">Teste ligado até ' + fmt(S.plusAte) + '.</p>'
+    : '<p class="note">Nada é cobrado agora. Você pode experimentar o Plus por ' + MANNA.trialDias + ' dias.</p><button class="btn" data-a="trial">Começar teste de ' + MANNA.trialDias + ' dias</button>';
   return h + '<p class="fine">A Bíblia, o devocional de hoje e o grupo continuam grátis.</p>';
 }
 function linkZap() {
@@ -107,12 +83,12 @@ function linkZap() {
 }
 function botaoZap() {
   const href = linkZap();
-  if (!href) return '<button class="btn sec" data-a="zapFalta">Falar no WhatsApp</button><p class="fine">O número do suporte ainda vai ser definido. Ele entra num único lugar do app, sem precisar procurar no código.</p>';
+  if (!href) return '';
   return '<a class="btn sec" href="' + href + '" target="_blank" rel="noopener noreferrer">Falar no WhatsApp<span class="sr-only"> (abre outra página)</span></a>';
 }
 function travaPlus(motivo) { ui.sheet = 'plus'; ui.plusMotivo = motivo || ''; keep(); }
 function prepararIa(aviso) {
-  if (!SAMPLE) return false;
+  if (!SAMPLE) { toast('A IA não está disponível neste aparelho. ' + (aviso || 'O restante do app continua funcionando.')); return false; }
   if (!S.iaPermitida) { toast('A IA está desligada. ' + (aviso || 'Dá para permitir de novo nos ajustes.')); return false; }
   if (!gastarIa()) { travaPlus('As ' + MANNA.iaGratisPorDia + ' perguntas grátis de hoje acabaram.'); return false; }
   return true;
@@ -123,9 +99,6 @@ function barraPlano(id) {
     return true;
   }
   return false;
-}
-function vConvite() {
-  return '<main class="screen">' + ART.mani('mani m-md row', 'joinha', 'Quem lê junto não para.') + '<h1 class="h1">Estude com a sua igreja</h1><p class="lede">Crie um grupo para a sua célula ou entre com o código de um irmão.</p>' + vGroupForms() + '<button class="btn sec" data-a="finish">Agora não</button></main>';
 }
 
 /* ---------- Domingo ---------- */
@@ -151,7 +124,7 @@ function vIgreja() {
     '<section class="card"><h3>Busca que combina com você</h3><p>' + esc(termos) + '</p><p class="fine">É grátis. Não faz parte do Manna Plus.</p></section>';
   if (lista.length) h += '<ul class="list">' + lista.map(ig => '<li><div class="pad-li"><b>' + esc(ig.nome) + (ig.exemplo ? ' (exemplo)' : '') + '</b><p>' + esc(ig.porque) + '</p></div></li>').join('') + '</ul>';
   else h += '<p class="note">Ainda não há uma lista de igrejas no Manna. Nenhum nome ou endereço é inventado. A busca abre no mapa com os termos do seu cadastro.</p>';
-  h += '<section class="card"><h3>Onde você está</h3><p>A localização não fica salva no Manna e não vai para nenhum servidor nosso. Ela só entra no link do mapa, se você pedir.</p>' +
+  h += '<section class="card"><h3>Onde você está</h3><p>A localização não fica salva no Manna. Ela só entra no link do mapa, se você pedir.</p>' +
     '<button class="btn" data-a="geoIgreja">Usar minha localização</button>' +
     '<label>Ou digite o bairro e a cidade<input id="ig-lugar" maxlength="80" placeholder="Ex.: Centro, Campinas" autocomplete="off" value="' + esc(lugar) + '"></label>' +
     '<div class="row"><button class="btn sec" data-a="mapaIgreja" data-p="apple">Abrir no Apple Maps</button><button class="btn sec" data-a="mapaIgreja" data-p="google">Abrir no Google Maps</button></div>' +
@@ -171,7 +144,7 @@ function vDiario() {
     '<h1 class="h1">Diário de hoje</h1><p class="lede">' + esc(q) + '</p>';
   if (marks.length) h += '<section class="card"><h3>Versículos marcados</h3><ul class="dots">' + marks.map(k => '<li>' + esc(k) + '</li>').join('') + '</ul></section>';
   h += '<form class="form" data-f="diario"><label class="field">Sua resposta<textarea id="di-txt" rows="5" maxlength="2000" placeholder="Escreva o que vier ao coração"></textarea></label><button class="btn" type="submit">Guardar</button></form>';
-  h += S.iaPermitida ? '<button class="btn sec" data-a="diarioIa">Pergunta da IA' + (plusAtivo() ? '' : ' ' + icon('cadeado', 'ic sm')) + '</button><p class="fine">A pergunta do Mani é grátis. A pergunta da IA usa o limite do dia, ou o Manna Plus.</p>' : '<p class="note">A IA está desligada. O diário continua com a pergunta do Mani.</p>';
+  h += SAMPLE && S.iaPermitida ? '<button class="btn sec" data-a="diarioIa">Pergunta da IA' + (plusAtivo() ? '' : ' ' + icon('cadeado', 'ic sm')) + '</button><p class="fine">A pergunta do Mani é grátis. A pergunta da IA usa o limite do dia, ou o Manna Plus.</p>' : '<p class="note">' + (SAMPLE ? 'A IA está desligada. O diário continua com a pergunta do Mani.' : 'A pergunta do Mani continua aqui. A IA não está disponível neste aparelho.') + '</p>';
   if (S.diario.length) h += '<section class="sec"><h2>Últimas páginas</h2>' + S.diario.slice(0, 5).map(x => '<article class="card"><b>' + esc(fmt(x.d, { day: 'numeric', month: 'short' })) + '</b><p>' + esc(x.texto) + '</p></article>').join('') + '</section>';
   return h + '</main>';
 }
@@ -259,7 +232,7 @@ function vGrupoTab() {
 function vArvore() {
   const n = S.arvore.reduce((a, p) => a + 1 + (p.filhos ? p.filhos.length : 0), 0);
   let h = ART.mani('mani m-sm row', 'joinha', 'Quem você convidou para a Palavra.') +
-    '<p class="lede">' + plural(n, 'pessoa anotada', 'pessoas anotadas') + '. Cada nome é um fruto, não uma meta de marketing. Nesta versão a árvore fica neste aparelho.</p><ul class="arvore"><li><b>' + esc(S.nome || 'Você') + '</b>';
+    '<p class="lede">' + plural(n, 'pessoa anotada', 'pessoas anotadas') + '. Cada nome é um fruto, não uma meta de marketing.</p><ul class="arvore"><li><b>' + esc(S.nome || 'Você') + '</b>';
   h += S.arvore.length ? '<ul>' + S.arvore.map(p => '<li><b>' + esc(p.nome) + '</b>' + (p.filhos.length ? '<ul>' + p.filhos.map(f => '<li>' + esc(f.nome) + '</li>').join('') + '</ul>' : '') + '</li>').join('') + '</ul>' : '<p class="muted">Você ainda não anotou um convite.</p>';
   h += '</li></ul><form class="form card" data-f="convite"><label>Nome de quem você convidou<input id="cv-nome" maxlength="40" placeholder="Ex.: Ana"></label><label>Convidado por alguém que você trouxe?<select id="cv-pai"><option value="">Por mim</option>' +
     S.arvore.map((p, i) => '<option value="' + i + '">' + esc(p.nome) + '</option>').join('') + '</select></label><button class="btn" type="submit">Anotar convite</button></form>';
@@ -274,7 +247,7 @@ function vLigaBody() {
     if (i === 8 && S.league.div > 0) h += '<li class="zone down">Zona de rebaixamento</li>';
     h += '<li class="lr' + (r.me ? ' me' : '') + '"><span class="pos tnum">' + (i + 1) + '</span><span class="av' + (r.me ? ' me' : '') + '">' + inicial(r.nome) + '</span><span class="nm">' + esc(r.nome) + '</span><b class="tnum">' + r.xp + ' XP</b></li>';
   });
-  return h + '</ol><p class="fine center-t">Participantes de exemplo nesta versão de teste.</p>';
+  return h + '</ol>';
 }
 function vGrupoBody() {
   const g = S.group;
@@ -282,13 +255,14 @@ function vGrupoBody() {
   g.feed.forEach(normPost);
   const d = desafio(g.desafio) || DESAFIOS[0], dia = Math.min(d.dias, Math.max(1, diff(g.start, todayK()) + 1)), meus = Math.max(0, S.chapters - g.chapAtStart);
   const convite = 'Entre no meu grupo "' + g.nome + '" no Manna para o desafio ' + d.nome + '. Código: ' + g.code;
-  const fezHoje = g.feed.some(p => p.me && p.d === todayK()) || studiedToday();
+  const fezHoje = g.feed.some(p => p.me && p.d === todayK() && p.checkin);
   const leram = membrosHoje();
   /* Desafio em destaque */
   let h = '<section class="g-hero"><div class="g-top"><div><b>' + esc(d.nome) + '</b><small>Dia ' + dia + ' de ' + d.dias + ' · faltam ' + plural(d.dias - dia, 'dia', 'dias') + '</small></div><span class="g-pct tnum">' + Math.min(100, Math.round(meus / d.caps * 100)) + '%</span></div>' +
     '<span class="line on-dark"><i style="width:' + Math.min(100, meus / d.caps * 100) + '%"></i></span><small class="g-meta tnum">Você leu ' + meus + ' de ' + d.caps + ' capítulos</small>' +
-    '<div class="g-hoje"><span class="g-avs">' + leram.map(m => '<span class="av sm' + (m.me ? ' me' : '') + '" title="' + esc(m.nome) + '">' + inicial(m.nome) + '</span>').join('') + '</span><small>' + (leram.length ? plural(leram.length, 'irmão já leu hoje', 'irmãos já leram hoje') : 'Ninguém leu hoje ainda') + '</small></div>' +
-    '<button class="btn" data-a="sheet" data-s="checkin">' + (fezHoje ? 'Fazer outro check-in' : 'Fazer check-in de hoje') + '</button></section>';
+    '<div class="g-hoje"><span class="g-avs">' + leram.map(m => '<span class="av sm' + (m.me ? ' me' : '') + '" title="' + esc(m.nome) + '">' + inicial(m.nome) + '</span>').join('') + '</span><small>' + (leram.length ? 'Você já leu hoje' : 'Ninguém leu hoje ainda') + '</small></div>' +
+    '<button class="btn" data-a="sheet" data-s="checkin">' + (fezHoje ? 'Fazer outro check-in' : 'Fazer check-in de hoje') + '</button></section>' +
+    '<section class="card"><h3>Convide pelo WhatsApp</h3><p class="muted">Código do grupo: <b class="code">' + esc(g.code) + '</b></p><div class="row"><a class="btn" href="https://wa.me/?text=' + encodeURIComponent(convite) + '" target="_blank" rel="noopener noreferrer">Convidar pelo WhatsApp<span class="sr-only"> (abre outra página)</span></a><button class="btn sec" data-a="copy" data-t="' + esc(g.code) + '">Copiar código</button></div></section>';
   /* Abas internas */
   const salas = [['oracao', 'Oração'], ['gratidao', 'Gratidão'], ['discussao', 'Discussão'], ['pergunta', 'Pergunta'], ['ranking', 'Ranking'], ['membros', 'Membros']];
   const sub = salas.some(x => x[0] === ui.gSub) ? ui.gSub : 'oracao';
@@ -318,7 +292,7 @@ function vGrupoBody() {
     });
     h += '</ul>';
   }
-  return h + '<p class="fine center-t">Nesta versão de teste o grupo fica neste aparelho, com irmãos de exemplo.</p>';
+  return h;
 }
 function vCheckinSheet() {
   return '<h2>Check-in de hoje</h2><p class="muted">Conte para o grupo o que você leu. A foto é opcional: a Bíblia aberta, o caderno, o lugar onde você leu.</p>' +
@@ -369,14 +343,13 @@ function vPerfil() {
   h += '</ul></section>';
   h += '<section class="share"><div class="share-top">' + ART.logo('logo sm') + '<span class="brand sm">manna</span></div><h2>Minha semana</h2><div class="share-n"><div><b class="tnum">' + st.count + '</b><span>dias de ofensiva</span></div><div><b class="tnum">' + weekChaps() + '</b><span>capítulos</span></div><div><b class="tnum">' + weekXPFrom(weekStart()) + '</b><span>XP</span></div></div><p>Sua porção diária da Palavra</p></section>';
   h += '<button class="btn sec" data-a="copy" data-t="' + esc(resumo) + '">Copiar resumo para o Status</button>';
-  h += '<section class="sec"><h2>Ajustes</h2><form class="form card" data-f="ajustes"><label>Seu nome<input id="p-nome" maxlength="30" value="' + esc(S.nome) + '"></label><div class="two"><label>Meta diária<select id="p-goal">' + [[20, '20 XP · leve'], [30, '30 XP · firme'], [50, '50 XP · intenso']].map(([g, n]) => '<option value="' + g + '"' + (S.goal === g ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label><label>Lembrete<select id="p-hor">' + ['6h', '7h', '12h', '19h', '21h'].map(x => '<option' + (S.quiz.horario === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label></div><label class="check"><input type="checkbox" id="p-som"' + (S.sound ? ' checked' : '') + '> Sons do app</label><p class="fine">Na versão de teste não enviamos notificações.</p><button class="btn sec" type="submit">Salvar ajustes</button></form></section>';
-  h += '<section class="card"><h3>Manna Plus</h3><p>' + (plusAtivo() ? 'Teste ligado até ' + fmt(S.plusAte) + '. Nada é cobrado nesta versão.' : 'Você está no grátis. A Bíblia, o devocional de hoje e o grupo ficam livres.') + '</p><button class="btn sec" data-a="sheet" data-s="plus">Ver o Manna Plus</button></section>';
-  h += '<section class="card"><h3>Permissão da IA</h3><p class="muted">' + (S.iaPermitida ? 'A IA pode ajudar, com ' + MANNA.iaGratisPorDia + ' perguntas grátis por dia. No Plus, sem esse limite.' : 'A IA está desligada. O app segue com os textos prontos.') + '</p><button class="btn sec" data-a="revogarIa">' + (S.iaPermitida ? 'Revogar permissão da IA' : 'Permitir a IA de novo') + '</button></section>';
-  h += '<section class="card"><h3>Suporte</h3>' + botaoZap() + '</section>';
+  h += '<section class="sec"><h2>Ajustes</h2><form class="form card" data-f="ajustes"><label>Seu nome<input id="p-nome" maxlength="30" value="' + esc(S.nome) + '"></label><div class="two"><label>Meta diária<select id="p-goal">' + [[20, '20 XP · leve'], [30, '30 XP · firme'], [50, '50 XP · intenso']].map(([g, n]) => '<option value="' + g + '"' + (S.goal === g ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label><label>Lembrete<select id="p-hor">' + ['6h', '7h', '12h', '19h', '21h'].map(x => '<option' + (S.quiz.horario === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label></div><label class="check"><input type="checkbox" id="p-som"' + (S.sound ? ' checked' : '') + '> Sons do app</label><button class="btn sec" type="submit">Salvar ajustes</button></form></section>';
+  h += '<section class="card"><h3>Manna Plus</h3><p>' + (plusAtivo() ? 'Teste ligado até ' + fmt(S.plusAte) + '.' : 'Você está no grátis. A Bíblia, o devocional de hoje e o grupo ficam livres.') + '</p><button class="btn sec" data-a="sheet" data-s="plus">Ver o Manna Plus</button></section>';
+  if (SAMPLE) h += '<section class="card"><h3>Permissão da IA</h3><p class="muted">' + (S.iaPermitida ? 'A IA pode ajudar, com ' + MANNA.iaGratisPorDia + ' perguntas grátis por dia. No Plus, sem esse limite.' : 'A IA está desligada. O app segue com os textos prontos.') + '</p><button class="btn sec" data-a="revogarIa">' + (S.iaPermitida ? 'Revogar permissão da IA' : 'Permitir a IA de novo') + '</button></section>';
+  if (botaoZap()) h += '<section class="card"><h3>Suporte</h3>' + botaoZap() + '</section>';
   h += '<section class="card"><h3>Roupas do Mani</h3><p class="muted">Temas e roupas novas são do Manna Plus.</p><button class="btn sec" data-a="roupas">Ver roupas' + (plusAtivo() ? '' : ' ' + icon('cadeado', 'ic sm')) + '</button></section>';
-  h += '<section class="card test"><h3>Ferramentas de teste</h3><p class="muted">Data simulada: ' + fmt(todayK(), { weekday: 'long', day: 'numeric', month: 'long' }) + '</p><div class="row"><button class="btn sec" data-a="nextDay">Avançar um dia</button><button class="btn sec" data-a="giveGrains">+100 grãos</button><button class="btn sec" data-a="redoQuiz">Refazer o quiz</button></div>' +
-    (ui.confirmReset ? '<div class="row"><button class="btn badbtn" data-a="reset">Apagar tudo</button><button class="btn ghost" data-a="cancelReset">Cancelar</button></div>' : '<button class="link danger" data-a="askReset">Apagar meus dados deste aparelho</button>') + '</section>';
-  h += '<section class="card"><h3>Sobre esta versão</h3><p class="muted">Versão de teste: nada é cobrado, e a liga e o grupo usam participantes de exemplo. Bíblia Livre (BLIVRE), © Diego Santos, Mario Sérgio e Marco Teles, licença Creative Commons Atribuição 3.0 Brasil.</p></section>';
+  h += '<section class="card">' + (ui.confirmReset ? '<div class="row"><button class="btn badbtn" data-a="reset">Apagar tudo</button><button class="btn ghost" data-a="cancelReset">Cancelar</button></div>' : '<button class="link danger" data-a="askReset">Apagar meus dados deste aparelho</button>') + '</section>';
+  h += '<section class="card"><h3>Sobre o Manna</h3><p class="muted">Bíblia Livre (BLIVRE), © Diego Santos, Mario Sérgio e Marco Teles, licença Creative Commons Atribuição 3.0 Brasil.</p></section>';
   return h + '</main>';
 }
 
@@ -412,9 +385,9 @@ function vSheet() {
   else if (s === 'licao') {
     const t = trilha(curTrail()), i = ui.sheetI, l = t.licoes[i], feita = i < doneCount(t.id), ctx = l.ctx || (S.gen[l.ref] && S.gen[l.ref].contexto) || '';
     h += '<p class="muted">' + (t.tipo === 'Plano' ? 'Leitura ' : 'Lição ') + (i + 1) + ' de ' + t.licoes.length + (feita ? ' · concluída' : '') + '</p><h2 id="sheet-title">' + esc(l.titulo) + '</h2>' + (l.titulo !== l.ref ? '<p class="ref">' + esc(l.ref) + '</p>' : '') + (ctx ? '<p>' + esc(ctx) + '</p>' : '') +
-      '<button class="btn" data-a="sheetStart" data-i="' + i + '" data-r="' + (feita ? 1 : 0) + '">' + (feita ? 'Revisar · +5 XP' : 'Colher a porção · +15 XP') + '</button>';
+      '<button class="btn" data-a="sheetStart" data-i="' + i + '" data-r="' + (feita ? 1 : 0) + '">' + (feita ? 'Revisar · +5 XP' : 'Ler a porção · +20 XP') + '</button>';
   } else if (s === 'ofensiva') {
-    h += '<div class="center-col"><div class="big-streak sm">' + ART.grao('grao huge') + '<b class="tnum">' + S.streak.count + '</b></div><h2 id="sheet-title">' + plural(S.streak.count, 'dia', 'dias') + ' de ofensiva</h2><p class="muted">' + (studiedToday() ? 'Você já colheu a porção de hoje.' : 'Faça uma lição hoje para manter a ofensiva.') + '</p>' + weekRow() + '<p class="fine">Recorde: ' + plural(S.streak.best, 'dia', 'dias') + ' · protetores: ' + S.protetores + '</p></div>';
+    h += '<div class="center-col"><div class="big-streak sm">' + ART.grao('grao huge') + '<b class="tnum">' + S.streak.count + '</b></div><h2 id="sheet-title">' + plural(S.streak.count, 'dia', 'dias') + ' de ofensiva</h2><p class="muted">' + (studiedToday() ? 'Você já leu a porção de hoje.' : 'Leia a porção de hoje para manter a ofensiva.') + '</p>' + weekRow() + '<p class="fine">Recorde: ' + plural(S.streak.best, 'dia', 'dias') + ' · protetores: ' + S.protetores + '</p></div>';
   }
   return h + '<button class="btn sec" data-a="closeSheet">Fechar</button></div>';
 }
@@ -475,7 +448,7 @@ function vLogin() {
   return '<main class="login"><p class="brand">manna</p><p class="heb" id="heb" dir="rtl" lang="he"></p><p class="trad">No princípio criou Deus os céus e a terra.</p><p class="fine">Gênesis 1:1 · Bíblia Livre</p><button class="btn" data-a="abrirLogin">Entrar</button></main>';
 }
 function vLoginSheet() {
-  let h = '<h2 id="sheet-title">Entrar</h2><p class="fine">Google, Apple e e-mail ficam simulados até existir um servidor. Depois de entrar, o app não trava.</p><button class="btn" data-a="entrar" data-p="google">Continuar com Google</button><button class="btn sec" data-a="entrar" data-p="apple">Continuar com Apple</button>';
+  let h = '<h2 id="sheet-title">Entrar</h2><p class="fine">Entre para guardar o seu progresso neste aparelho.</p><button class="btn" data-a="entrar" data-p="google">Continuar com Google</button><button class="btn sec" data-a="entrar" data-p="apple">Continuar com Apple</button>';
   h += ui.emailAberto ? '<form class="form" data-f="loginEmail"><label>E-mail<input id="login-email" type="email" maxlength="80" autocomplete="username" placeholder="voce@email.com"></label><button class="btn" type="submit">Continuar com e-mail</button></form>' : '<button class="btn sec" data-a="entrar" data-p="email">Continuar com e-mail</button>';
   return h + '<button class="btn ghost" data-a="entrar" data-p="aparelho">Continuar neste aparelho</button>';
 }
@@ -548,33 +521,23 @@ const A = {
     if (!['google', 'apple', 'aparelho'].includes(p)) return;
     S.conta = p; ui.sheet = null; save(); window.scrollTo(0, 0); render();
   },
-  pedirAviso() {
-    S.hora = S.quiz.horario || S.hora || '7h';
-    S.quiz.horario = S.hora;
-    const seguir = estado => { S.aviso = estado; S.step++; save(); window.scrollTo(0, 0); render(); };
-    if (typeof Notification === 'function' && Notification.requestPermission) Notification.requestPermission().then(seguir, () => seguir('negado'));
-    else seguir('simulado');
-  },
-  pularAviso() { S.aviso = 'nao'; S.hora = S.quiz.horario || '7h'; go(() => { S.step++; }); window.scrollTo(0, 0); },
-  querWidget() { S.widget = true; go(() => { S.step++; }); window.scrollTo(0, 0); },
-  pularWidget() { S.widget = false; go(() => { S.step++; }); window.scrollTo(0, 0); },
   back() { go(() => { S.step = Math.max(0, S.step - 1); }); },
   answer(el) {
     const k = el.dataset.k; let v = el.dataset.v;
-    if (k === 'minutos') { v = Number(v); S.goal = goalFor(v); }
     S.quiz[k] = v;
     if (k === 'denom') { const d = DENOMINACOES.find(x => x[0] === v); S.quiz.tradicao = d ? d[1] : null; }
     save(); render(); setTimeout(() => A.next(), 220);
   },
   pickTrail(el) {
     const id = el.dataset.id, a = S.quiz.trilhas, i = a.indexOf(id);
+    if (i === -1 && !S.onboarded && eRecursoPlus(id) && !plusAtivo()) { toast('Este plano fica para depois. No começo, escolha uma trilha grátis.'); return; }
     if (i === -1 && barraPlano(id)) return;
     if (i > -1) a.splice(i, 1); else if (a.length < MAX_METAS) a.push(id); else toast('Você já tem ' + MAX_METAS + ' metas.');
     save(); keep();
   },
   plan(el) { ui.plusPlano = el.dataset.id; S.plusPlano = el.dataset.id; save(); keep(); },
-  trial() { iniciarTeste(ui.plusPlano || S.plusPlano || 'anual'); ui.sheet = null; toast('Teste de 7 dias ligado. Nada é cobrado nesta versão.'); render(); },
-  finish() { go(() => { S.onboarded = true; ui.tab = 'jornada'; }); window.scrollTo(0, 0); },
+  trial() { iniciarTeste(ui.plusPlano || S.plusPlano || 'anual'); ui.sheet = null; toast('Teste de 7 dias ligado.'); render(); },
+  finish() { if (!S.quiz.trilhas.length) S.quiz.trilhas = trilhasDoOnboarding(); if (!S.quiz.versao) S.quiz.versao = 'BLIVRE'; if (!S.quiz.horario) S.quiz.horario = '7h'; S.hora = S.hora || '7h'; S.goal = S.goal || 20; go(() => { S.onboarded = true; ui.tab = 'jornada'; }); window.scrollTo(0, 0); },
   tab(el) { ui.tab = el.dataset.tab; ui.aiErr = ''; ui.confirmReset = false; window.scrollTo(0, 0); render(); },
   open(el) { openOv(el.dataset.ov, el.dataset.id); },
   close() { ui.ov = null; ui.geo = null; if (ui.draft) delete ui.draft['ig-lugar']; if (aiCtl) aiCtl.abort(); ui.busy = false; window.scrollTo(0, 0); render(); },
@@ -631,7 +594,7 @@ const A = {
     [a[i], a[j]] = [a[j], a[i]]; save(); keep();
   },
   objToggle(el) { S.objSel = S.objSel || []; const i = S.objSel.indexOf(el.dataset.id); if (i > -1) S.objSel.splice(i, 1); else S.objSel.push(el.dataset.id); ui.sug = null; save(); keep(); },
-  objNext() { if ($('obj')) S.objetivo = val('obj'); ui.sug = null; ui.sugInit = false; S.quiz.trilhas = []; save(); A.next(); },
+  objNext() { if ($('obj')) S.objetivo = val('obj'); ui.sug = null; ui.sugInit = false; S.quiz.trilhas = trilhasDoOnboarding(); S.cur = S.quiz.trilhas[0]; save(); A.next(); },
   sugIA() { sugerirIA(); },
   async genTema(el) {
     const tema = el.dataset.t; if (!prepararIa('Escolha uma trilha pronta.')) return;
@@ -713,7 +676,7 @@ const A = {
     if (!S.iaPermitida && aiCtl) aiCtl.abort();
     save(); toast(S.iaPermitida ? 'IA permitida de novo.' : 'Permissão da IA revogada.'); keep();
   },
-  zapFalta() { toast('O número do WhatsApp ainda não foi definido.'); },
+  zapFalta() { toast('O WhatsApp de suporte ainda não está disponível.'); },
   roupas() { if (plusAtivo()) toast('As roupas do Mani ainda vão chegar.'); else travaPlus('Roupas e temas do Mani fazem parte do Manna Plus.'); },
   toggleMapa() { ui.mapa = !ui.mapa; keep(); },
   geoIgreja() {
@@ -746,7 +709,7 @@ const A = {
     render();
     if (!andar) window.scrollTo(0, 0);
   },
-  lessonExit() { const L = ui.L; if (L.i === 0 && !L.lido) return A.closeLesson(); L.prev = L.phase; L.phase = 'sair'; renderLesson(); },
+  lessonExit() { const L = ui.L; if (L.i === 0) return A.closeLesson(); L.prev = L.phase; L.phase = 'sair'; renderLesson(); },
   lessonStay() { ui.L.phase = ui.L.prev || 'steps'; renderLesson(); },
   lessonQuit() { if (aiCtl) aiCtl.abort(); A.closeLesson(); },
   /* Domingo */
@@ -804,8 +767,7 @@ const A = {
 function lessonNext(semSom) {
   const L = ui.L, s = L.steps[L.i];
   if (!s) return;
-  if (s.k === 'leia' && !L.lido) return;
-  if ((s.k === 'cita' || s.k === 'devo') && !(L.checks && L.checks[s.k])) return;
+  if (s.k === 'leia') L.lido = true;
   if (!semSom) SND.passo();
   if (s.k === 'reflita') document.querySelectorAll('[id^="rf-"]').forEach(el => { respostas(L)[Number(el.id.slice(3))] = el.value; });
   L.i++;
@@ -840,7 +802,7 @@ const F = {
   },
   loginEmail() {
     const em = val('login-email').slice(0, 80);
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { toast('Digite um e-mail para simular a entrada.'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { toast('Digite um e-mail válido.'); return; }
     S.email = em; S.conta = 'email'; ui.sheet = null; ui.emailAberto = false; save(); window.scrollTo(0, 0); render();
   },
   convite() {
@@ -933,13 +895,13 @@ const F = {
   gentrar() {
     const code = val('g-code').toUpperCase(); if (code.length < 4) { toast('Digite o código do convite.'); return; }
     S.nome = val('g-eu') || S.nome; makeGroup('Célula Esperança', 'evangelhos30'); S.group.code = code;
-    S.onboarded = true; ui.tab = 'grupo'; ui.gTab = 'grupo'; ui.groupMode = null; save(); window.scrollTo(0, 0); render(); toast('Você entrou num grupo de exemplo.');
+    S.onboarded = true; ui.tab = 'grupo'; ui.gTab = 'grupo'; ui.groupMode = null; save(); window.scrollTo(0, 0); render(); toast('Você entrou no grupo.');
   },
   checkin() {
     const caps = Math.max(0, Math.min(50, parseInt(val('ck-caps'), 10) || 0)), ref = val('ck-ref'), txt = val('ck-txt');
     if (!caps && !txt && !ui.ckFoto) { toast('Informe os capítulos, escreva algo ou envie uma foto.'); return; }
     if (caps) { study(caps); addXP(10 * caps); }
-    postFeed(txt || (caps ? 'Li ' + plural(caps, 'capítulo', 'capítulos') + ' hoje.' : ''), ref, { caps, foto: ui.ckFoto || '' });
+    postFeed(txt || (caps ? 'Li ' + plural(caps, 'capítulo', 'capítulos') + ' hoje.' : ''), ref, { caps, foto: ui.ckFoto || '', checkin: true });
     ui.ckFoto = null; ui.sheet = null; ui.gSub = 'feed'; if (ui.draft) ['ck-txt', 'ck-caps', 'ck-ref'].forEach(k => delete ui.draft[k]);
     SND.check();
     toast(caps ? 'Check-in postado. Ofensiva: ' + plural(S.streak.count, 'dia', 'dias') + '.' : 'Check-in postado.'); save(); keep();
@@ -949,7 +911,7 @@ const F = {
     S.group.feed.find(x => x.id === form.dataset.id).comments.push({ who: S.nome || 'Você', text: t }); ui.cmt = null; save(); keep();
   },
   ajustes() {
-    S.nome = val('p-nome'); S.goal = Number(val('p-goal')) || 30; S.quiz.horario = val('p-hor'); S.sound = !!($('p-som') && $('p-som').checked);
+    S.nome = val('p-nome'); S.goal = Number(val('p-goal')) || 20; S.quiz.horario = val('p-hor'); S.sound = !!($('p-som') && $('p-som').checked);
     save(); toast('Ajustes salvos.'); keep();
   },
 };
@@ -1020,13 +982,6 @@ document.addEventListener('change', e => {
       ui.draft = ui.draft || {}; ui.draft['c-trans'] = txt; toast('Transcrição carregada: ' + txt.split(/\s+/).length + ' palavras.'); keep();
     };
     r.readAsText(f);
-  }
-  if (e.target.id === 'l-lido' && ui.L) { if (e.target.checked) SND.lido(); ui.L.lido = e.target.checked; const b = document.querySelector('.lfoot .btn'); if (b) b.disabled = !ui.L.lido; }
-  if (e.target.dataset && e.target.dataset.passo && ui.L) {
-    ui.L.checks = ui.L.checks || {};
-    ui.L.checks[e.target.dataset.passo] = e.target.checked;
-    const b = document.querySelector('.lfoot .btn[data-a="next"]');
-    if (b) b.disabled = !e.target.checked;
   }
 });
 
